@@ -1,8 +1,3 @@
-using System.Data;
-using System.Data.Common;
-using M.Simple.EntityFrameworkCore.Infrastructure;
-using M.Simple.EntityFrameworkCore.MySql;
-using M.Simple.EntityFrameworkCore.SqlServer;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,7 +12,7 @@ public class RepositoryTests
     private ServiceProvider provider = null!;
     private IServiceScope scope = null!;
     private TestContext Db => scope.ServiceProvider.GetRequiredService<TestContext>();
-    private IBasicRepository<Product, long> Products => scope.ServiceProvider.GetRequiredService<IBasicRepository<Product, long>>();
+    private ISimpleBasicRepository<Product, long> Products => scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Product, long>>();
     private IUnitOfWork Work => scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
     [TestInitialize]
@@ -67,7 +62,7 @@ public class RepositoryTests
     public async Task RepositoriesShareOneUnitOfWork()
     {
         Products.AddRange([new() { Name = "a" }, new() { Name = "b" }]);
-        var labels = scope.ServiceProvider.GetRequiredService<IBasicRepository<Label, Guid>>();
+        var labels = scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Label, Guid>>();
         var id = Guid.NewGuid();
         labels.Add(new Label { Id = id, Text = "label" });
         await Work.SaveChangesAsync();
@@ -145,40 +140,11 @@ public class RepositoryTests
     }
 
     [TestMethod]
-    public async Task QueryAndBulkHonorCancellation()
+    public async Task QueryHonorsCancellation()
     {
         using var cts = new CancellationTokenSource();
         cts.Cancel();
         await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => Products.CountAsync(cancellationToken: cts.Token));
-        var writer = new TestBulkWriter(scope.ServiceProvider.GetRequiredService<ISimpleDbContext>());
-        await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => writer.BulkInsertAsync(new[] { new Product() }, cts.Token));
-    }
-
-    [TestMethod]
-    public async Task BulkPipelineBatchesAndRollsBackOnFailure()
-    {
-        var writer = new TestBulkWriter(scope.ServiceProvider.GetRequiredService<ISimpleDbContext>()) { FailOnBatch = 2 };
-        var items = Enumerable.Range(0, 1001).Select(i => new Product { Name = "bulk" + i });
-        await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => writer.BulkInsertAsync(items));
-        Assert.AreEqual(0, await Products.CountAsync());
-        writer = new TestBulkWriter(scope.ServiceProvider.GetRequiredService<ISimpleDbContext>());
-        await writer.BulkInsertAsync(items);
-        Assert.AreEqual(1001, await Products.CountAsync());
-        CollectionAssert.AreEqual(new[] { 1000, 1 }, writer.BatchSizes.ToArray());
-        Assert.AreEqual(0, Db.ChangeTracker.Entries().Count());
-    }
-
-    [TestMethod]
-    public async Task BulkUsesCallerTransactionAndValueConverters()
-    {
-        var writer = new TestBulkWriter(scope.ServiceProvider.GetRequiredService<ISimpleDbContext>());
-        await using (var transaction = await Db.Database.BeginTransactionAsync())
-        {
-            await writer.BulkInsertAsync(new[] { new Product { Name = "enum", Status = ProductStatus.Ready } });
-            Assert.AreEqual(ProductStatus.Ready, (await Products.FirstOrDefaultAsync(p => p.Name == "enum"))!.Status);
-            await transaction.RollbackAsync();
-        }
-        Assert.AreEqual(0, await Products.CountAsync());
     }
 
     [TestMethod]
@@ -189,33 +155,6 @@ public class RepositoryTests
         Assert.ThrowsException<InvalidOperationException>(() => services.AddSimpleEfCore<TestContext>());
     }
 
-    [DataTestMethod]
-    [DataRow("mysql")]
-    [DataRow("sqlserver")]
-    public void ProviderRegistrationAndSqlTranslation(string database)
-    {
-        var services = new ServiceCollection();
-        if (database == "mysql")
-            services.AddSimpleEfCoreMySql<TestContext>("Server=localhost;Database=unused;User ID=unused;Password=unused",
-                new MySqlServerVersion(new Version(8, 0, 36)));
-        else
-            services.AddSimpleEfCoreSqlServer<TestContext>("Server=localhost;Database=unused;Integrated Security=true;TrustServerCertificate=true");
-        using var container = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
-        using var serviceScope = container.CreateScope();
-        var repository = serviceScope.ServiceProvider.GetRequiredService<IBasicRepository<Product, long>>();
-        var sql = repository.Query().Where(p => p.Id.Equals(1L)).OrderBy(p => p.Id).Skip(10).Take(20).ToQueryString();
-        StringAssert.Contains(sql, database == "mysql" ? "LIMIT" : "OFFSET");
-        var db = serviceScope.ServiceProvider.GetRequiredService<TestContext>();
-        var key = db.Model.FindEntityType(typeof(Product))!.FindPrimaryKey()!.Properties.Single();
-        if (database == "mysql")
-            Assert.AreEqual(Microsoft.EntityFrameworkCore.Metadata.MySqlValueGenerationStrategy.IdentityColumn,
-                MySqlPropertyExtensions.GetValueGenerationStrategy(key));
-        else
-            Assert.AreEqual(Microsoft.EntityFrameworkCore.Metadata.SqlServerValueGenerationStrategy.IdentityColumn,
-                SqlServerPropertyExtensions.GetValueGenerationStrategy(key));
-        Assert.IsNotNull(serviceScope.ServiceProvider.GetRequiredService<IBulkWriter>());
-        Assert.IsNotNull(serviceScope.ServiceProvider.GetRequiredService<IUnitOfWork>());
-    }
 }
 
 public enum ProductStatus { Draft, Ready }
@@ -238,33 +177,5 @@ public sealed class TestContext(DbContextOptions<TestContext> options) : DbConte
         modelBuilder.Entity<Label>().ToTable("ef_test_labels");
         modelBuilder.Entity<Label>().Property(p => p.Id).ValueGeneratedNever();
         modelBuilder.Entity<Label>().Property(p => p.Text).HasMaxLength(100);
-    }
-}
-
-// Exercises the shared batching/conversion/transaction pipeline against real relational storage.
-internal sealed class TestBulkWriter(ISimpleDbContext accessor) : BulkWriterBase(accessor)
-{
-    public int FailOnBatch { get; init; }
-    public List<int> BatchSizes { get; } = [];
-    protected override async Task WriteBatchAsync(DataTable data, string table, string? schema,
-        DbConnection connection, DbTransaction transaction, CancellationToken cancellationToken)
-    {
-        BatchSizes.Add(data.Rows.Count);
-        if (BatchSizes.Count == FailOnBatch) throw new InvalidOperationException("Injected batch failure.");
-        foreach (DataRow row in data.Rows)
-        {
-            await using var command = connection.CreateCommand();
-            command.Transaction = transaction;
-            var columns = data.Columns.Cast<DataColumn>().ToArray();
-            command.CommandText = $"INSERT INTO \"{table}\" ({string.Join(",", columns.Select(c => $"\"{c.ColumnName}\""))}) VALUES ({string.Join(",", columns.Select(c => "@p" + c.Ordinal))})";
-            foreach (var column in columns)
-            {
-                var parameter = command.CreateParameter();
-                parameter.ParameterName = "@p" + column.Ordinal;
-                parameter.Value = row[column];
-                command.Parameters.Add(parameter);
-            }
-            await command.ExecuteNonQueryAsync(cancellationToken);
-        }
     }
 }

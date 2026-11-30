@@ -66,12 +66,6 @@
     "version": "1.0.0.5"
   },
   {
-    "name": "M.Simple.EntityFrameworkCore.SqlServer",
-    "slug": "efcore-sqlserver",
-    "title": "SQL Server 数据访问接入",
-    "version": "1.0.0.5"
-  },
-  {
     "name": "M.Helper.Expand",
     "slug": "helper-expand",
     "title": "旧综合扩展包",

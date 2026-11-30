@@ -6,30 +6,30 @@ using Microsoft.EntityFrameworkCore.Query;
 
 namespace M.Simple.EntityFrameworkCore;
 
-public class EfRepository<TEntity, TKey>(ISimpleDbContext accessor) : IBasicRepository<TEntity, TKey>
+public sealed class SimpleBasicRepository<TEntity, TKey>(ISimpleDbContext accessor) : ISimpleBasicRepository<TEntity, TKey>
     where TEntity : class, IEntity<TKey>
 {
-    protected DbContext Context => accessor.Context;
-    protected DbSet<TEntity> Set => Context.Set<TEntity>();
-    public virtual IQueryable<TEntity> Query(bool tracking = false) => tracking ? Set : Set.AsNoTracking();
-    public virtual Task<TEntity?> GetByIdAsync(TKey id, bool tracking = false, CancellationToken cancellationToken = default)
+    private DbContext Context => accessor.Context;
+    private DbSet<TEntity> Set => Context.Set<TEntity>();
+    public IQueryable<TEntity> Query(bool tracking = false) => tracking ? Set : Set.AsNoTracking();
+    public Task<TEntity?> GetByIdAsync(TKey id, bool tracking = false, CancellationToken cancellationToken = default)
         => Query(tracking).FirstOrDefaultAsync(x => x.Id!.Equals(id), cancellationToken);
-    public virtual Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool tracking = false, CancellationToken cancellationToken = default)
+    public Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool tracking = false, CancellationToken cancellationToken = default)
         => Query(tracking).FirstOrDefaultAsync(predicate, cancellationToken);
-    public virtual Task<List<TEntity>> ListAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default)
+    public Task<List<TEntity>> ListAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default)
         => (predicate is null ? Query() : Query().Where(predicate)).ToListAsync(cancellationToken);
-    public virtual Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    public Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
         => Query().AnyAsync(predicate, cancellationToken);
-    public virtual Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default)
+    public Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default)
         => (predicate is null ? Query() : Query().Where(predicate)).CountAsync(cancellationToken);
-    public virtual void Add(TEntity entity) => Set.Add(entity);
-    public virtual void AddRange(IEnumerable<TEntity> entities) => Set.AddRange(entities);
-    public virtual void Remove(TEntity entity)
+    public void Add(TEntity entity) => Set.Add(entity);
+    public void AddRange(IEnumerable<TEntity> entities) => Set.AddRange(entities);
+    public void Remove(TEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
         Set.Remove(Context.Entry(entity).State == EntityState.Detached ? FindTracked(entity) ?? entity : entity);
     }
-    public virtual void RemoveRange(IEnumerable<TEntity> entities)
+    public void RemoveRange(IEnumerable<TEntity> entities)
     {
         ArgumentNullException.ThrowIfNull(entities);
         var items = entities.ToArray();
@@ -45,14 +45,14 @@ public class EfRepository<TEntity, TKey>(ISimpleDbContext accessor) : IBasicRepo
     private TEntity? FindTracked(TEntity entity) => Set.Local.FirstOrDefault(
         local => !Context.Entry(local).Property(nameof(IEntity<TKey>.Id)).IsTemporary
             && EqualityComparer<TKey>.Default.Equals(local.Id, entity.Id));
-    public virtual async Task<bool> RemoveByIdAsync(TKey id, CancellationToken cancellationToken = default)
+    public async Task<bool> RemoveByIdAsync(TKey id, CancellationToken cancellationToken = default)
     {
         var entity = await GetByIdAsync(id, true, cancellationToken);
         if (entity is null) return false;
         Remove(entity);
         return true;
     }
-    public virtual void Update(TEntity entity)
+    public void Update(TEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
         var metadata = Context.Entry(entity).Metadata;
@@ -66,24 +66,24 @@ public class EfRepository<TEntity, TKey>(ISimpleDbContext accessor) : IBasicRepo
             return Expression.Lambda<Func<TEntity, object?>>(Expression.Convert(Expression.Property(parameter, p.PropertyInfo!), typeof(object)), parameter);
         }).ToArray());
     }
-    public virtual void UpdateRange(IEnumerable<TEntity> entities)
+    public void UpdateRange(IEnumerable<TEntity> entities)
     {
         ArgumentNullException.ThrowIfNull(entities);
         foreach (var entity in entities) Update(entity);
     }
-    public virtual Task<int> ExecuteUpdateAsync(Expression<Func<TEntity, bool>> predicate,
+    public Task<int> ExecuteUpdateAsync(Expression<Func<TEntity, bool>> predicate,
         Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> setters, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(predicate);
         ArgumentNullException.ThrowIfNull(setters);
         return Query().Where(predicate).ExecuteUpdateAsync(setters, cancellationToken);
     }
-    public virtual Task<int> ExecuteDeleteAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    public Task<int> ExecuteDeleteAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(predicate);
         return Query().Where(predicate).ExecuteDeleteAsync(cancellationToken);
     }
-    public virtual void UpdateProperties(TEntity entity, params Expression<Func<TEntity, object?>>[] properties)
+    public void UpdateProperties(TEntity entity, params Expression<Func<TEntity, object?>>[] properties)
     {
         ArgumentNullException.ThrowIfNull(entity);
         ArgumentNullException.ThrowIfNull(properties);
@@ -118,13 +118,3 @@ public class EfRepository<TEntity, TKey>(ISimpleDbContext accessor) : IBasicRepo
         }
     }
 }
-
-/// <summary>EF Core repository for entities with an int primary key.</summary>
-public class EfIntRepository<TEntity>(ISimpleDbContext accessor)
-    : EfRepository<TEntity, int>(accessor), IBasicIntRepository<TEntity>
-    where TEntity : class, IEntity<int> { }
-
-/// <summary>EF Core repository for entities with a long primary key.</summary>
-public class EfLongRepository<TEntity>(ISimpleDbContext accessor)
-    : EfRepository<TEntity, long>(accessor), IBasicLongRepository<TEntity>
-    where TEntity : class, IEntity<long> { }

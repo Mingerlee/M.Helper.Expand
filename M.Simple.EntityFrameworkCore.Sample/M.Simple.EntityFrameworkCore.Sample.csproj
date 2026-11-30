@@ -7,7 +7,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../M.Simple.EntityFrameworkCore.SqlServer/M.Simple.EntityFrameworkCore.SqlServer.csproj" />
-    <ProjectReference Include="../M.Simple.EntityFrameworkCore.MySql/M.Simple.EntityFrameworkCore.MySql.csproj" />
+    <ProjectReference Include="../M.Simple.EntityFrameworkCore/M.Simple.EntityFrameworkCore.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.22" />
   </ItemGroup>
 </Project>

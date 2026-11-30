@@ -18,7 +18,7 @@ public interface IUnitOfWork
     /// <summary>Requires an owned transaction, saves changes, then commits. On failure the caller must roll back.</summary>
     Task<int> SaveChangesAndCommitAsync(CancellationToken cancellationToken = default);
 }
-public interface IBasicRepository<TEntity, TKey> where TEntity : class, IEntity<TKey>
+public interface ISimpleBasicRepository<TEntity, TKey> where TEntity : class, IEntity<TKey>
 {
     IQueryable<TEntity> Query(bool tracking = false);
     Task<TEntity?> GetByIdAsync(TKey id, bool tracking = false, CancellationToken cancellationToken = default);
@@ -40,27 +40,6 @@ public interface IBasicRepository<TEntity, TKey> where TEntity : class, IEntity<
     void Remove(TEntity entity);
     void RemoveRange(IEnumerable<TEntity> entities);
     Task<bool> RemoveByIdAsync(TKey id, CancellationToken cancellationToken = default);
-}
-/// <summary>A basic repository for entities with an int primary key.</summary>
-public interface IBasicIntRepository<TEntity> : IBasicRepository<TEntity, int>
-    where TEntity : class, IEntity<int> { }
-/// <summary>A basic repository for entities with a long primary key.</summary>
-public interface IBasicLongRepository<TEntity> : IBasicRepository<TEntity, long>
-    where TEntity : class, IEntity<long> { }
-/// <summary>Immediate relational bulk operations. Existing EF transactions are reused; entities are not tracked.</summary>
-public interface IBulkWriter
-{
-    Task BulkInsertAsync<TEntity>(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default) where TEntity : class;
-    Task<int> BulkUpdateAsync<TEntity>(IEnumerable<TEntity> entities, BulkUpdateOptions<TEntity>? options = null,
-        CancellationToken cancellationToken = default) where TEntity : class;
-    Task<int> BulkDeleteAsync<TEntity>(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default) where TEntity : class;
-    /// <summary>Inserts detached entities and fills numeric database-generated keys. MySQL uses per-row inserts for reliable mapping.</summary>
-    Task BulkInsertAndReturnKeysAsync<TEntity>(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default) where TEntity : class;
-}
-/// <summary>Strongly typed scalar columns for bulk update; empty means all writable non-key, non-generated, non-concurrency columns.</summary>
-public sealed class BulkUpdateOptions<TEntity> where TEntity : class
-{
-    public Expression<Func<TEntity, object?>>[] Properties { get; set; } = [];
 }
 public interface ISimpleDbContext { DbContext Context { get; } }
 internal sealed class SimpleDbContext<TContext>(TContext context) : ISimpleDbContext where TContext : DbContext
