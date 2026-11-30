@@ -18,10 +18,9 @@ public interface IUnitOfWork
     /// <summary>Requires an owned transaction, saves changes, then commits. On failure the caller must roll back.</summary>
     Task<int> SaveChangesAndCommitAsync(CancellationToken cancellationToken = default);
 }
-public interface ISimpleBasicRepository<TEntity, TKey> where TEntity : class, IEntity<TKey>
+public interface ISimpleBasicRepository<TEntity> where TEntity : class
 {
     IQueryable<TEntity> Query(bool tracking = false);
-    Task<TEntity?> GetByIdAsync(TKey id, bool tracking = false, CancellationToken cancellationToken = default);
     Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool tracking = false, CancellationToken cancellationToken = default);
     Task<List<TEntity>> ListAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default);
     Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
@@ -39,8 +38,14 @@ public interface ISimpleBasicRepository<TEntity, TKey> where TEntity : class, IE
     void UpdateProperties(TEntity entity, params Expression<Func<TEntity, object?>>[] properties);
     void Remove(TEntity entity);
     void RemoveRange(IEnumerable<TEntity> entities);
+}
+/// <summary>A single-key repository with strongly typed key operations.</summary>
+public interface ISimpleBasicRepository<TEntity, TKey> : ISimpleBasicRepository<TEntity> where TEntity : class
+{
+    Task<TEntity?> GetByKeyAsync(TKey id, bool tracking = false, CancellationToken cancellationToken = default);
     Task<bool> RemoveByIdAsync(TKey id, CancellationToken cancellationToken = default);
 }
+
 public interface ISimpleDbContext { DbContext Context { get; } }
 internal sealed class SimpleDbContext<TContext>(TContext context) : ISimpleDbContext where TContext : DbContext
 { public DbContext Context => context; }

@@ -45,9 +45,9 @@ public class RepositoryTests
         await Work.SaveChangesAsync();
         Assert.IsTrue(product.Id > 0);
         Db.ChangeTracker.Clear();
-        Assert.IsNotNull(await Products.GetByIdAsync(product.Id));
+        Assert.IsNotNull(await Products.GetByKeyAsync(product.Id));
         Assert.AreEqual(0, Db.ChangeTracker.Entries().Count());
-        var tracked = await Products.GetByIdAsync(product.Id, true);
+        var tracked = await Products.GetByKeyAsync(product.Id, true);
         tracked!.Name = "updated";
         await Work.SaveChangesAsync();
         Assert.IsTrue(await Products.AnyAsync(p => p.Name == "updated"));
@@ -67,7 +67,7 @@ public class RepositoryTests
         labels.Add(new Label { Id = id, Text = "label" });
         await Work.SaveChangesAsync();
         Assert.AreEqual(2, await Products.CountAsync());
-        Assert.AreEqual("label", (await labels.GetByIdAsync(id))!.Text);
+        Assert.AreEqual("label", (await labels.GetByKeyAsync(id))!.Text);
         Products.RemoveRange(await Products.ListAsync());
         await Work.SaveChangesAsync();
         Assert.AreEqual(0, await Products.CountAsync());
@@ -82,7 +82,7 @@ public class RepositoryTests
         Db.ChangeTracker.Clear();
         Products.UpdateProperties(new Product { Id = entity.Id, Price = 25 }, p => p.Price);
         await Work.SaveChangesAsync();
-        var result = await Products.GetByIdAsync(entity.Id);
+        var result = await Products.GetByKeyAsync(entity.Id);
         Assert.AreEqual("keep", result!.Name);
         Assert.AreEqual(25m, result.Price);
     }

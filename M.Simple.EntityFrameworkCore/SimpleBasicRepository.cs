@@ -1,120 +1,86 @@
 using System.Linq.Expressions;
-using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Query;
 
 namespace M.Simple.EntityFrameworkCore;
 
-public sealed class SimpleBasicRepository<TEntity, TKey>(ISimpleDbContext accessor) : ISimpleBasicRepository<TEntity, TKey>
-    where TEntity : class, IEntity<TKey>
+/// <summary>Single-key convenience operations over the common repository.</summary>
+public sealed class SimpleBasicRepository<TEntity, TKey> : ISimpleBasicRepository<TEntity, TKey>
+    where TEntity : class
 {
-    private DbContext Context => accessor.Context;
-    private DbSet<TEntity> Set => Context.Set<TEntity>();
-    public IQueryable<TEntity> Query(bool tracking = false) => tracking ? Set : Set.AsNoTracking();
-    public Task<TEntity?> GetByIdAsync(TKey id, bool tracking = false, CancellationToken cancellationToken = default)
-        => Query(tracking).FirstOrDefaultAsync(x => x.Id!.Equals(id), cancellationToken);
-    public Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool tracking = false, CancellationToken cancellationToken = default)
-        => Query(tracking).FirstOrDefaultAsync(predicate, cancellationToken);
-    public Task<List<TEntity>> ListAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default)
-        => (predicate is null ? Query() : Query().Where(predicate)).ToListAsync(cancellationToken);
-    public Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
-        => Query().AnyAsync(predicate, cancellationToken);
-    public Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default)
-        => (predicate is null ? Query() : Query().Where(predicate)).CountAsync(cancellationToken);
-    public void Add(TEntity entity) => Set.Add(entity);
-    public void AddRange(IEnumerable<TEntity> entities) => Set.AddRange(entities);
-    public void Remove(TEntity entity)
+    private readonly ISimpleBasicRepository<TEntity> _repository;
+    private readonly IProperty _key;
+    public SimpleBasicRepository(ISimpleDbContext accessor)
     {
-        ArgumentNullException.ThrowIfNull(entity);
-        Set.Remove(Context.Entry(entity).State == EntityState.Detached ? FindTracked(entity) ?? entity : entity);
+        ArgumentNullException.ThrowIfNull(accessor);
+        _repository = new SimpleBasicRepository<TEntity>(accessor);
+        var entityType = accessor.Context.Model.FindEntityType(typeof(TEntity))
+            ?? throw new InvalidOperationException($"Entity '{typeof(TEntity)}' is not mapped in the EF model.");
+        var primaryKey = entityType.FindPrimaryKey()
+            ?? throw new InvalidOperationException($"Entity '{typeof(TEntity)}' has no primary key.");
+        if (primaryKey.Properties.Count != 1)
+            throw new NotSupportedException("Repositories require a single primary key.");
+        _key = primaryKey.Properties[0];
+        if (_key.ClrType != typeof(TKey))
+            throw new InvalidOperationException($"Mapped key '{_key.Name}' has type '{_key.ClrType}', but repository key type is '{typeof(TKey)}'.");
     }
-    public void RemoveRange(IEnumerable<TEntity> entities)
+    public Task<TEntity?> GetByKeyAsync(TKey id, bool tracking = false, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(entities);
-        var items = entities.ToArray();
-        var tracked = Set.Local.Where(local => !Context.Entry(local).Property(nameof(IEntity<TKey>.Id)).IsTemporary)
-            .ToLookup(local => local.Id);
-        foreach (var entity in items)
-        {
-            ArgumentNullException.ThrowIfNull(entity);
-            Set.Remove(Context.Entry(entity).State == EntityState.Detached
-                ? tracked[entity.Id].FirstOrDefault() ?? entity : entity);
-        }
+        var parameter = Expression.Parameter(typeof(TEntity), "entity");
+        var key = Expression.Call(typeof(EF), nameof(EF.Property), [typeof(TKey)],
+            parameter, Expression.Constant(_key.Name));
+        var predicate = Expression.Lambda<Func<TEntity, bool>>(
+            Expression.Equal(key, Expression.Constant(id, typeof(TKey))), parameter);
+        return Query(tracking).FirstOrDefaultAsync(predicate, cancellationToken);
     }
-    private TEntity? FindTracked(TEntity entity) => Set.Local.FirstOrDefault(
-        local => !Context.Entry(local).Property(nameof(IEntity<TKey>.Id)).IsTemporary
-            && EqualityComparer<TKey>.Default.Equals(local.Id, entity.Id));
     public async Task<bool> RemoveByIdAsync(TKey id, CancellationToken cancellationToken = default)
     {
-        var entity = await GetByIdAsync(id, true, cancellationToken);
+        var entity = await GetByKeyAsync(id, true, cancellationToken);
         if (entity is null) return false;
         Remove(entity);
         return true;
     }
+
+    public IQueryable<TEntity> Query(bool tracking = false)
+        => _repository.Query(tracking);
+
+    public Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool tracking = false, CancellationToken cancellationToken = default)
+        => _repository.FirstOrDefaultAsync(predicate, tracking, cancellationToken);
+
+    public Task<List<TEntity>> ListAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default)
+        => _repository.ListAsync(predicate, cancellationToken);
+
+    public Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+        => _repository.AnyAsync(predicate, cancellationToken);
+
+    public Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default)
+        => _repository.CountAsync(predicate, cancellationToken);
+
+    public void Add(TEntity entity)
+        => _repository.Add(entity);
+
+    public void AddRange(IEnumerable<TEntity> entities)
+        => _repository.AddRange(entities);
+
     public void Update(TEntity entity)
-    {
-        ArgumentNullException.ThrowIfNull(entity);
-        var metadata = Context.Entry(entity).Metadata;
-        var properties = metadata.GetProperties().Where(p => !p.IsKey() && !p.IsConcurrencyToken
-            && p.ValueGenerated == ValueGenerated.Never && p.GetAfterSaveBehavior() == PropertySaveBehavior.Save).ToArray();
-        if (properties.Any(p => p.PropertyInfo is null))
-            throw new NotSupportedException("Update requires CLR scalar properties; use a tracked query for shadow properties.");
-        UpdateProperties(entity, properties.Select(p =>
-        {
-            var parameter = Expression.Parameter(typeof(TEntity), "entity");
-            return Expression.Lambda<Func<TEntity, object?>>(Expression.Convert(Expression.Property(parameter, p.PropertyInfo!), typeof(object)), parameter);
-        }).ToArray());
-    }
+        => _repository.Update(entity);
+
     public void UpdateRange(IEnumerable<TEntity> entities)
-    {
-        ArgumentNullException.ThrowIfNull(entities);
-        foreach (var entity in entities) Update(entity);
-    }
-    public Task<int> ExecuteUpdateAsync(Expression<Func<TEntity, bool>> predicate,
-        Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> setters, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(predicate);
-        ArgumentNullException.ThrowIfNull(setters);
-        return Query().Where(predicate).ExecuteUpdateAsync(setters, cancellationToken);
-    }
+        => _repository.UpdateRange(entities);
+
+    public Task<int> ExecuteUpdateAsync(Expression<Func<TEntity, bool>> predicate, Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> setters, CancellationToken cancellationToken = default)
+        => _repository.ExecuteUpdateAsync(predicate, setters, cancellationToken);
+
     public Task<int> ExecuteDeleteAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(predicate);
-        return Query().Where(predicate).ExecuteDeleteAsync(cancellationToken);
-    }
+        => _repository.ExecuteDeleteAsync(predicate, cancellationToken);
+
     public void UpdateProperties(TEntity entity, params Expression<Func<TEntity, object?>>[] properties)
-    {
-        ArgumentNullException.ThrowIfNull(entity);
-        ArgumentNullException.ThrowIfNull(properties);
-        if (properties.Length == 0) throw new ArgumentException("Specify at least one property.", nameof(properties));
-        var entry = Context.Entry(entity);
-        if (!entry.IsKeySet) throw new ArgumentException("A persisted entity key is required.", nameof(entity));
-        if (entry.State is EntityState.Added or EntityState.Deleted)
-            throw new InvalidOperationException("Cannot partially update an added or deleted entity.");
-        // Validate every selector before changing the tracking state.
-        var names = properties.Select(selector =>
-        {
-            ArgumentNullException.ThrowIfNull(selector);
-            Expression body = selector.Body;
-            if (body is UnaryExpression { NodeType: ExpressionType.Convert } conversion) body = conversion.Operand;
-            if (body is not MemberExpression { Member: PropertyInfo } member || member.Expression != selector.Parameters[0])
-                throw new ArgumentException("Select a direct scalar property.", nameof(properties));
-            var property = entry.Metadata.FindProperty(member.Member.Name);
-            if (property is null || property.IsKey() || property.IsConcurrencyToken || property.ValueGenerated != ValueGenerated.Never
-                || property.GetAfterSaveBehavior() != PropertySaveBehavior.Save)
-                throw new ArgumentException("Keys, generated and concurrency properties cannot be updated here.", nameof(properties));
-            return property.Name;
-        }).Distinct().ToArray();
-        var tracked = entry.State == EntityState.Detached ? FindTracked(entity) : null;
-        var target = tracked is null ? entry : Context.Entry(tracked);
-        if (target.State is EntityState.Added or EntityState.Deleted)
-            throw new InvalidOperationException("Cannot partially update an added or deleted entity.");
-        if (target.State == EntityState.Detached) target.State = EntityState.Unchanged;
-        foreach (var name in names)
-        {
-            target.Property(name).CurrentValue = entry.Property(name).CurrentValue;
-            target.Property(name).IsModified = true;
-        }
-    }
+        => _repository.UpdateProperties(entity, properties);
+
+    public void Remove(TEntity entity)
+        => _repository.Remove(entity);
+
+    public void RemoveRange(IEnumerable<TEntity> entities)
+        => _repository.RemoveRange(entities);
 }

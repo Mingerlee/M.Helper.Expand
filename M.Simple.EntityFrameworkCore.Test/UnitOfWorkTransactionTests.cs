@@ -94,7 +94,7 @@ public class UnitOfWorkTransactionTests
         Assert.AreEqual(0, Db.ChangeTracker.Entries().Count());
         Assert.AreEqual("changed", updated.Name); // Detaching does not restore object values.
         Assert.AreEqual(0, await Work.SaveChangesAsync());
-        Assert.AreEqual("original", (await Products.GetByIdAsync(updated.Id))!.Name);
+        Assert.AreEqual("original", (await Products.GetByKeyAsync(updated.Id))!.Name);
         Assert.AreEqual(2, await Products.CountAsync());
         await Work.BeginTransactionAsync();
         Products.Add(new Product { Name = "fresh" });

@@ -19,7 +19,7 @@ await work.BeginTransactionAsync();
 var product = new Product { Name = "Sample", Price = 10 };
 products.Add(product);
 await work.SaveChangesAsync();
-Console.WriteLine($"Created: {(await products.GetByIdAsync(product.Id))!.Name}");
+Console.WriteLine($"Created: {(await products.GetByKeyAsync(product.Id))!.Name}");
 products.UpdateProperties(new Product { Id = product.Id, Price = 20 }, p => p.Price);
 await work.SaveChangesAsync();
 var page = await products.Query().OrderBy(p => p.Id)

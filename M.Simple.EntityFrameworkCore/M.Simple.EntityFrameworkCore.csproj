@@ -3,8 +3,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0.5</Version>
-    <PackageReleaseNotes>Remove database adapter packages and native bulk writer APIs. Configure DbContext through the chosen EF provider and register the core repositories with AddSimpleEfCore.</PackageReleaseNotes>
+    <Version>1.0.0.6</Version>
+    <PackageReleaseNotes>Breaking API simplification: ISimpleBasicRepository&lt;TEntity&gt; supports single and composite keys; ISimpleBasicRepository&lt;TEntity,TKey&gt; retains typed single-key operations. Keys are read from EF metadata without IEntity constraints. Repository implementations are sealed. Remove Int/Long shortcuts, database adapter packages and native bulk writer APIs; configure DbContext using the chosen EF provider.</PackageReleaseNotes>
     <Authors>Mr.Sunny</Authors>
     <Description>EF Core repositories, unit of work, conditional operations and pagination.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
