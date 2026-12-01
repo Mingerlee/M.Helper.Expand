@@ -11,8 +11,8 @@ namespace M.Simple.EntityFrameworkCore;
 public static class BatchInsertExtensions
 {
     /// <summary>
-    /// Immediately inserts simple single-table entities using parameterized multi-row INSERT.
-    /// Supports Pomelo MySQL and Microsoft SQL Server providers. Does not track entities, return
+    /// Immediately inserts simple single-table entities using provider-native bulk copy when available,
+    /// otherwise parameterized multi-row INSERT. Does not track entities, return
     /// generated values, call SaveChanges interceptors, or retry. Reuses the current transaction;
     /// otherwise commits each application batch independently. Earlier batches survive later failures.
     /// </summary>
@@ -24,8 +24,10 @@ public static class BatchInsertExtensions
         ArgumentNullException.ThrowIfNull(entities);
         var batchSize = options?.BatchSize ?? 1000;
         var requestedRows = options?.MaxRowsPerStatement;
+        var mode = options?.Mode ?? BatchInsertMode.Auto;
         if (batchSize < 1) throw new ArgumentOutOfRangeException(nameof(options), "BatchSize must be positive.");
         if (requestedRows is < 1) throw new ArgumentOutOfRangeException(nameof(options), "MaxRowsPerStatement must be positive.");
+        if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(options), "Unknown batch insert mode.");
         cancellationToken.ThrowIfCancellationRequested();
 
         var (defaultRows, parameterLimit) = context.Database.ProviderName switch
@@ -62,16 +64,21 @@ public static class BatchInsertExtensions
         if (statementRows < 1) throw new NotSupportedException("Entity has too many columns for one parameterized insert.");
         var getters = properties.Select(p =>
         {
-            var parameter = Expression.Parameter(typeof(TEntity));
-            return Expression.Lambda<Func<TEntity, object?>>(
-                Expression.Convert(Expression.Property(parameter, p.PropertyInfo!), typeof(object)), parameter).Compile();
+            var parameter = Expression.Parameter(typeof(object));
+            var entity = Expression.Convert(parameter, typeof(TEntity));
+            return Expression.Lambda<Func<object, object?>>(
+                Expression.Convert(Expression.Property(entity, p.PropertyInfo!), typeof(object)), parameter).Compile();
         }).ToArray();
         var mappings = properties.Select(p => p.GetRelationalTypeMapping()).ToArray();
+        var columnNames = properties.Select(p => p.GetColumnName(table)!).ToArray();
         var sqlHelper = context.GetService<ISqlGenerationHelper>();
         var prefix = "INSERT INTO " + sqlHelper.DelimitIdentifier(tableName, schema) + " ("
             + string.Join(",", properties.Select(p => sqlHelper.DelimitIdentifier(p.GetColumnName(table)!)))
             + ") VALUES ";
         var connection = context.Database.GetDbConnection();
+        var provider = context.Database.ProviderName!;
+        var useNativeBulkCopy = false;
+        var nativeResolved = false;
         var openedHere = connection.State == ConnectionState.Closed;
         var affected = 0;
         using var iterator = entities.GetEnumerator();
@@ -92,33 +99,66 @@ public static class BatchInsertExtensions
                 if (connection.State == ConnectionState.Closed)
                     await context.Database.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
 
+                if (!nativeResolved)
+                {
+                    var available = ProviderBulkCopy.IsAvailable(provider, connection);
+                    if (mode == BatchInsertMode.NativeBulkCopy && !available)
+                        throw new NotSupportedException("The active provider driver does not expose its native bulk-copy API.");
+                    useNativeBulkCopy = available && mode != BatchInsertMode.ParameterizedSql;
+                    if (useNativeBulkCopy && provider == "Pomelo.EntityFrameworkCore.MySql")
+                    {
+                        var clientAllowed = ProviderBulkCopy.HasClientLocalInfile(connection);
+                        var serverAllowed = clientAllowed
+                            && await ProviderBulkCopy.ServerLocalInfileEnabledAsync(connection, cancellationToken).ConfigureAwait(false);
+                        if (!serverAllowed)
+                        {
+                            if (mode == BatchInsertMode.NativeBulkCopy)
+                                throw new NotSupportedException("MySqlBulkCopy requires AllowLoadLocalInfile=true and server local_infile=ON.");
+                            useNativeBulkCopy = false;
+                        }
+                    }
+                    nativeResolved = true;
+                }
+
                 await using var ownedTransaction = context.Database.CurrentTransaction is null
                     ? await context.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false) : null;
-                for (var offset = 0; offset < batch.Count; offset += statementRows)
+                if (useNativeBulkCopy)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    await using var command = connection.CreateCommand();
-                    command.CommandTimeout = context.Database.GetCommandTimeout() ?? 30;
-                    command.Transaction = context.Database.CurrentTransaction!.GetDbTransaction();
-                    var sql = new StringBuilder(prefix);
-                    var count = Math.Min(statementRows, batch.Count - offset);
-                    var parameterIndex = 0;
-                    for (var row = 0; row < count; row++)
+                    var timeout = context.Database.GetCommandTimeout() ?? 30;
+                    affected = checked(affected + await ProviderBulkCopy.WriteAsync(provider, connection,
+                        context.Database.CurrentTransaction!.GetDbTransaction(),
+                        sqlHelper.DelimitIdentifier(tableName, schema), properties, columnNames, mappings,
+                        getters, batch.Cast<object>().ToArray(), timeout, cancellationToken).ConfigureAwait(false));
+                }
+                else
+                {
+                    for (var offset = 0; offset < batch.Count; offset += statementRows)
                     {
-                        if (row > 0) sql.Append(',');
-                        sql.Append('(');
-                        for (var column = 0; column < properties.Length; column++)
+                        cancellationToken.ThrowIfCancellationRequested();
+                        await using var command = connection.CreateCommand();
+                        command.CommandTimeout = context.Database.GetCommandTimeout() ?? 30;
+                        command.Transaction = context.Database.CurrentTransaction!.GetDbTransaction();
+                        var sql = new StringBuilder(prefix);
+                        var count = Math.Min(statementRows, batch.Count - offset);
+                        var parameterIndex = 0;
+                        for (var row = 0; row < count; row++)
                         {
-                            if (column > 0) sql.Append(',');
-                            var name = "@p" + parameterIndex++;
-                            sql.Append(name);
-                            command.Parameters.Add(mappings[column].CreateParameter(command, name,
-                                getters[column](batch[offset + row]), properties[column].IsNullable));
+                            if (row > 0) sql.Append(',');
+                            sql.Append('(');
+                            for (var column = 0; column < properties.Length; column++)
+                            {
+                                if (column > 0) sql.Append(',');
+                                var name = "@p" + parameterIndex++;
+                                sql.Append(name);
+                                command.Parameters.Add(mappings[column].CreateParameter(command, name,
+                                    getters[column](batch[offset + row]), properties[column].IsNullable));
+                            }
+                            sql.Append(')');
                         }
-                        sql.Append(')');
+                        command.CommandText = sql.ToString();
+                        affected = checked(affected + await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false));
                     }
-                    command.CommandText = sql.ToString();
-                    affected = checked(affected + await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false));
                 }
                 if (ownedTransaction is not null)
                     await ownedTransaction.CommitAsync(cancellationToken).ConfigureAwait(false);
