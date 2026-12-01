@@ -239,6 +239,44 @@ await foreach (var batch in query.ToBatchesAsync(p => p.Id,
 - 输入应为未应用 Skip/Take 的实体查询。每批使用 AsNoTracking，仍遵守查询条件和全局过滤器；处理期间可删除已读记录，但不要修改未读记录的排序键。批次间不保证快照一致，并发新增或修改可能影响结果，需要固定范围时先增加上限筛选，或自行配置事务隔离级别。
 - 支持 cancellationToken 和 WithCancellation；同一 DbContext 上按顺序读取和处理，不要并行执行数据库操作。
 
+## 参数化批量插入
+
+`DbContext.InsertInBatchesAsync` 支持 Pomelo MySQL 和 Microsoft SQL Server，不新增 Bulk 库或数据库驱动依赖；应用仍需安装对应的 EF 提供程序。SQLite、Oracle 等提供程序目前会明确拒绝。
+
+```csharp
+int inserted = await dbContext.InsertInBatchesAsync(entities,
+    new BatchInsertOptions
+    {
+        BatchSize = 1000,           // 没有外部事务时，每批独立提交
+        MaxRowsPerStatement = null  // MySQL 默认 1000 行；SQL Server 默认 20 行
+    }, cancellationToken: token);
+```
+
+立即执行参数化多行 INSERT，不需要 SaveChangesAsync，不回填自增 ID 或其他数据库生成值，不添加、分离或修改实体的跟踪状态。不要将同一批实体同时 Add 到上下文，否则后续保存会重复插入。
+
+每条语句会按字段数量进一步限制参数数目（MySQL 60000，SQL Server 2090），且最多 1000 行。大文本、二进制数据仍可能超出 MySQL max_allowed_packet，应减小 MaxRowsPerStatement；目前不按字节大小自动拆分。批次输入只枚举一次，内存中保留当前批次，不接受 null 元素。
+
+从 EF 元数据读取表、列和类型转换，排除 ValueGenerated 非 Never 或禁止保存的字段，包括自增、计算及配置为数据库生成默认值的字段。这些字段即使实体有值也不会写入。仅支持有主键的简单单表映射，拒绝继承、Owned、Complex、实体拆表、表共享及需插入的影子/字段属性；关联实体不会自动插入。
+
+存在 DbContext.CurrentTransaction 时复用它，不提交或回滚调用方事务。否则每个 BatchSize 批次自行开启事务，批内多条语句全部成功才提交，失败时由事务释放回滚；之前已提交的批次保留。调用方事务内发生异常或取消后，调用方必须回滚，不能继续提交部分成功的语句。若需整个导入原子提交：
+
+```csharp
+await unitOfWork.BeginTransactionAsync(token); // ISimpleUnitOfWork，与 dbContext 同一作用域
+try
+{
+    await dbContext.InsertInBatchesAsync(entities, cancellationToken: token);
+    await unitOfWork.CommitTransactionAsync(token); // 无需 SaveChanges
+}
+catch (Exception original)
+{
+    try { await unitOfWork.RollbackTransactionAsync(CancellationToken.None); }
+    catch (Exception rollback) { original.Data["RollbackException"] = rollback; }
+    throw;
+}
+```
+
+此方法直接执行 DbCommand，不经过 SaveChanges/EF 命令拦截器、审计或全局查询过滤器；不自动重试，拒绝启用了自动重试策略或环境事务的上下文。超时沿用 EF CommandTimeout（未配置时 30 秒），支持取消；连接原本关闭时由方法打开并关闭，原本打开时保持打开。同一个 DbContext 上不能并行执行。
+
 ## 条件更新与删除
 
 ```csharp
