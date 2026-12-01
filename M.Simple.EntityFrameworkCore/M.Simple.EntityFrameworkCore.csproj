@@ -3,8 +3,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0.7</Version>
-    <PackageReleaseNotes>Breaking changes: retain only ISimpleBasicRepository&lt;TEntity&gt;; remove IEntity&lt;TKey&gt; and Entity&lt;TKey&gt;; rename IUnitOfWork to ISimpleUnitOfWork and repository FirstOrDefaultAsync/ListAsync to FindAsync/FindListAsync. Replace key convenience methods with predicate queries. Add WhereBetween, WhereAny, keyset ToBatchesAsync and parameterized InsertInBatchesAsync for Pomelo MySQL and Microsoft SQL Server. Batch inserts do not return generated IDs; existing transactions are reused, otherwise each batch commits independently.</PackageReleaseNotes>
+    <Version>1.0.0.8</Version>
+    <PackageReleaseNotes>Add combined AddSimpleEfCore registration for DbContext, repositories and optional SQL logging. Add opt-in DbCommandInterceptor logging for synchronous/asynchronous success, slow commands, failures and cancellations. Parameter values are disabled by default; opt-in requires redaction. Include SQL/parameter length limits and logging failure isolation. Direct InsertInBatchesAsync commands are excluded.</PackageReleaseNotes>
     <Authors>Mr.Sunny</Authors>
     <Description>EF Core repositories, unit of work, conditional operations and pagination.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>

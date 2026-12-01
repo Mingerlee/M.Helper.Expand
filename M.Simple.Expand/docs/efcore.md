@@ -1,6 +1,6 @@
 # M.Simple.EntityFrameworkCore
 
-.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 `1.0.0.7`。提供单主键及联合主键实体仓储、工作单元、条件查询、DTO 分页和 EF 原生条件更新/删除。
+.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 `1.0.0.8`。提供单主键及联合主键实体仓储、工作单元、条件查询、DTO 分页和 EF 原生条件更新/删除。
 
 1.0.0.7 包含不兼容 API 变更：仅保留单泛型仓储，移除实体基类及接口，工作单元改名为 ISimpleUnitOfWork。升级前请按下方迁移说明调整调用方。
 
@@ -77,6 +77,27 @@ services.AddSimpleEfCore<AppDbContext>();
 ```
 
 MySQL 同样先使用对应提供程序的 UseMySql 配置 DbContext，再调用 AddSimpleEfCore。仅允许一个默认上下文，仓储和工作单元均为 Scoped。
+
+### 合并注册与可选 SQL 日志（1.0.0.8）
+
+```csharp
+builder.Services.AddSimpleEfCore<DbServer>(
+    options => options.UseMySql(mysqlConnection,
+        new MySqlServerVersion(new Version(8, 0, 46))),
+    sqlLogging =>
+    {
+        sqlLogging.SlowCommandThreshold = TimeSpan.FromSeconds(1);
+        sqlLogging.LogParameterValues = false;
+    });
+```
+
+一次注册 DbContext、仓储、ISimpleUnitOfWork，并为该上下文挂载 SQL 拦截器。省略第二个回调时不启用 SQL 日志；传入 `sqlLogging => { }` 使用默认日志配置。原来的无参注册仍支持已单独注册 DbContext 的场景。
+
+日志使用 `ILogger<SimpleSqlLoggingInterceptor>`，普通成功和取消为 Information，慢命令为 Warning，失败为 Error。应用的日志级别过滤仍然生效：例如 M.Simple.Logging 的 MinimumLevel 为 Error 时不会保存正常查询日志。记录 SQL、参数名称/类型/大小、命令 ID、TraceId、上下文类型、数据库名称和命令耗时。Reader 耗时不包含读取及映射全部结果的时间；重试时每次命令尝试分别记录。InsertInBatchesAsync 直接执行 DbCommand，不进入该拦截器。
+
+默认不记录参数值；开启 LogParameterValues 必须提供 ParameterValueFormatter 脱敏函数。默认 SQL 最多 16000 字符、参数 JSON 最多 8000 字符，可配置 MaxSqlLength / MaxParametersLength。日志或格式化异常不会改变数据库执行结果。SQL 中直接写入的字面量不会自动脱敏，业务应使用参数化查询。
+
+如需手动挂载，可使用 AddSimpleEfSqlLogging 注册服务，再通过 options.AddInterceptors 添加 SimpleSqlLoggingInterceptor；不要对同一个上下文重复挂载。若 EF 自带 Microsoft.EntityFrameworkCore.Database.Command 分类也已输出，可能出现重复日志，可按分类过滤。日志数据库不要使用同一个被拦截的上下文同步写入，以免递归。
 
 ## 基础 CRUD
 

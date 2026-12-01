@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 await using var connection = new SqliteConnection("Data Source=:memory:");
 await connection.OpenAsync();
 var services = new ServiceCollection();
-services.AddDbContext<SampleContext>(options => options.UseSqlite(connection));
-services.AddSimpleEfCore<SampleContext>();
+services.AddSimpleEfCore<SampleContext>(options => options.UseSqlite(connection),
+    sqlLogging => sqlLogging.SlowCommandThreshold = TimeSpan.FromSeconds(1));
 await using var provider = services.BuildServiceProvider();
 using var scope = provider.CreateScope();
 var db = scope.ServiceProvider.GetRequiredService<SampleContext>();
