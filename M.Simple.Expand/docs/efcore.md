@@ -1,10 +1,12 @@
 # M.Simple.EntityFrameworkCore
 
-.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 `1.0.0.6`。提供单主键实体仓储、工作单元、条件查询、DTO 分页和 EF 原生条件更新/删除。
+.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 `1.0.0.7`。提供单主键及联合主键实体仓储、工作单元、条件查询、DTO 分页和 EF 原生条件更新/删除。
+
+1.0.0.7 包含不兼容 API 变更：仅保留单泛型仓储，移除实体基类及接口，工作单元改名为 ISimpleUnitOfWork。升级前请按下方迁移说明调整调用方。
 
 ## 自定义仓储：组合基础仓储
 
-SimpleBasicRepository<TEntity> 和 SimpleBasicRepository<TEntity, TKey> 均为 sealed，不开放继承或方法重写。业务仓储注入基础接口复用 CRUD，业务接口只声明业务方法，不继承基础仓储接口：
+SimpleBasicRepository<TEntity> 为 sealed，不开放继承或方法重写。业务仓储注入基础接口复用 CRUD，业务接口只声明业务方法，不继承基础仓储接口：
 
 ```csharp
 public interface IAcademicApplyRepository
@@ -13,30 +15,31 @@ public interface IAcademicApplyRepository
 }
 
 public sealed class AcademicApplyRepository(
-    ISimpleBasicRepository<AcademicApplyEntity, int> repository) : IAcademicApplyRepository
+    ISimpleBasicRepository<AcademicApplyEntity> repository) : IAcademicApplyRepository
 {
     public Task<AcademicApplyEntity?> GetAcademicApplyByIdAsync(int id, CancellationToken token)
-        => repository.GetByKeyAsync(id, cancellationToken: token);
+        => repository.FindAsync(x => x.ApplyId == id, cancellationToken: token);
 }
 ```
 
-注册 DbContext 和 AddSimpleEfCore 后，注册业务仓储。仅需通用 CRUD 的业务服务可直接注入 ISimpleBasicRepository<TEntity, int> 等基础接口；保存与事务仍通过同一作用域的 ISimpleUnitOfWork 完成。
+注册 DbContext 和 AddSimpleEfCore 后，注册业务仓储。仅需通用 CRUD 的业务服务可直接注入 ISimpleBasicRepository<TEntity> 等基础接口；保存与事务仍通过同一作用域的 ISimpleUnitOfWork 完成。
 
 通过程序集扫描注册业务仓储时，业务接口不要继承基础仓储接口，否则业务仓储可能被注册为其自身构造函数所需的基础接口，造成循环依赖。已有继承实现需要迁移为上述组合方式；此变更不兼容原有派生类。
 
-## 仓储接口（1.0.0.4）
+## 仓储接口迁移
 
-通用仓储接口由 `IRepository<TEntity, TKey>` 改名为 `ISimpleBasicRepository<TEntity, TKey>`，保留主键类型参数和原有方法。升级时需要同步修改使用方的接口引用及自定义实现。
+当前源码仅保留 `ISimpleBasicRepository<TEntity>`，单主键和联合主键使用同一接口。此改动不兼容旧的双泛型接口，升级时请同步迁移：
 
-统一使用通用仓储接口，并显式指定主键类型：
+| 旧 API | 当前 API |
+|---|---|
+| IUnitOfWork | ISimpleUnitOfWork |
+| ISimpleBasicRepository<TEntity, TKey> | ISimpleBasicRepository<TEntity> |
+| GetByKeyAsync(id) | FindAsync(x => x.Id == id) |
+| RemoveByIdAsync(id) | FindAsync 查询后 Remove，或使用立即执行的 ExecuteDeleteAsync |
+| FirstOrDefaultAsync(predicate) | FindAsync(predicate) |
+| ListAsync(predicate) | FindListAsync(predicate) |
 
-```csharp
-ISimpleBasicRepository<Category, int> categories; // Category 的映射主键类型为 int
-ISimpleBasicRepository<Product, long> products;  // Product 的映射主键类型为 long
-ISimpleBasicRepository<Label, Guid> labels;    // 其他主键类型继续使用通用接口
-```
-
-`AddSimpleEfCore` 自动注册 `ISimpleBasicRepository<>` 和 `ISimpleBasicRepository<,>`，生命周期均为 Scoped；同一作用域的仓储共用 DbContext 和工作单元。两种接口分别提供仓储实例，不保证是同一个对象。
+FindAsync 未找到时返回 null。AddSimpleEfCore 自动注册单泛型仓储和 ISimpleUnitOfWork，生命周期均为 Scoped，同一作用域共用 DbContext。
 
 ## 联合主键
 
@@ -47,7 +50,7 @@ modelBuilder.Entity<OrderDetail>()
     .HasKey(x => new { x.OrderId, x.ProductId });
 
 // 构造函数注入 ISimpleBasicRepository<OrderDetail> repository 和 ISimpleUnitOfWork unitOfWork
-var detail = await repository.FirstOrDefaultAsync(
+var detail = await repository.FindAsync(
     x => x.OrderId == orderId && x.ProductId == productId,
     tracking: true, cancellationToken: token);
 
@@ -58,7 +61,7 @@ if (detail is not null)
 }
 ```
 
-通用接口不提供 GetByKeyAsync 或 RemoveByIdAsync。Update、UpdateProperties、Remove 和 RemoveRange 会按全部主键字段匹配已跟踪实体，并使用 EF 的主键值比较器。单主键仍可使用带 TKey 的接口，既有调用方式保持不变。两个实现类均为 sealed，不供业务继承。
+通用接口不提供 GetByKeyAsync 或 RemoveByIdAsync。Update、UpdateProperties、Remove 和 RemoveRange 会按全部主键字段匹配已跟踪实体，并使用 EF 的主键值比较器。单主键同样通过条件查询定位记录。实现类为 sealed，不供业务继承。
 
 ## 安装与注册
 
@@ -77,19 +80,19 @@ MySQL 同样先使用对应提供程序的 UseMySql 配置 DbContext，再调用
 
 ## 基础 CRUD
 
-通过构造函数注入 `ISimpleBasicRepository<Product, long>` 与 `ISimpleUnitOfWork`：
+通过构造函数注入 `ISimpleBasicRepository<Product>` 与 `ISimpleUnitOfWork`：
 
 ```csharp
 var product = new Product { Name = "示例商品", Price = 10 };
 products.Add(product);
 await unitOfWork.SaveChangesAsync(token); // 此时写入数据库并回填普通新增的主键
 
-var item = await products.GetByKeyAsync(product.Id); // 默认不跟踪，未找到返回 null
+var item = await products.FindAsync(p => p.Id == product.Id); // 默认不跟踪，未找到返回 null
 var exists = await products.AnyAsync(p => p.Name == "示例商品", token);
 var count = await products.CountAsync(cancellationToken: token);
-var list = await products.ListAsync(p => p.Price > 0, token);
+var list = await products.FindListAsync(p => p.Price > 0, token);
 
-var tracked = await products.GetByKeyAsync(product.Id, tracking: true,
+var tracked = await products.FindAsync(p => p.Id == product.Id, tracking: true,
     cancellationToken: token);
 if (tracked is not null)
 {
@@ -101,13 +104,18 @@ if (tracked is not null)
 products.UpdateProperties(new Product { Id = product.Id, Price = 30 }, p => p.Price);
 await unitOfWork.SaveChangesAsync(token);
 
-var found = await products.RemoveByIdAsync(product.Id, token); // 查不到返回 false
-if (found) await unitOfWork.SaveChangesAsync(token);
+var toRemove = await products.FindAsync(p => p.Id == product.Id,
+    tracking: true, cancellationToken: token);
+if (toRemove is not null)
+{
+    products.Remove(toRemove);
+    await unitOfWork.SaveChangesAsync(token);
+}
 ```
 
-`AddRange` / `RemoveRange` 用于多个实体，仍通过 EF 跟踪和保存，并非原生批量 SQL。`Remove`、`RemoveRange` 和 `RemoveByIdAsync` 均为物理删除。多仓储修改通过同一个 `ISimpleUnitOfWork` 一次保存。
+`AddRange` / `RemoveRange` 用于多个实体，仍通过 EF 跟踪和保存，并非原生批量 SQL。`Remove` 和 `RemoveRange` 均为物理删除。多仓储修改通过同一个 `ISimpleUnitOfWork` 一次保存。
 
-当前源码已移除 IEntity<TKey> 接口和 Entity<TKey> 基类，实体自行声明主键属性，无需继承或实现公共实体类型。仓储从 EF 模型读取主键，支持 [Key] 标注或 Fluent API 的 HasKey 配置；属性名和数据库列名可以自行定义。名为 Id 的属性可由 EF 按约定识别为主键。原先继承 Entity<TKey> 的实体需要移除继承并自行声明主键属性；直接实现 IEntity<TKey> 或使用其泛型约束的调用方需要同步移除引用；此变更尚未发布。
+已移除 IEntity<TKey> 接口和 Entity<TKey> 基类，实体自行声明主键属性，无需继承或实现公共实体类型。仓储从 EF 模型读取主键，支持 [Key] 标注或 Fluent API 的 HasKey 配置；属性名和数据库列名可以自行定义。名为 Id 的属性可由 EF 按约定识别为主键。原先继承 Entity<TKey> 的实体需要移除继承并自行声明主键属性；直接实现 IEntity<TKey> 或使用其泛型约束的调用方需要同步移除引用。
 
 ```csharp
 public class AcademicApplyEntity
@@ -121,11 +129,11 @@ public class AcademicApplyEntity
 
 // 或通过 Fluent API 配置：
 // modelBuilder.Entity<AcademicApplyEntity>().HasKey(x => x.ApplyId);
-ISimpleBasicRepository<AcademicApplyEntity, int> repository;
-var entity = await repository.GetByKeyAsync(id, cancellationToken: token);
+ISimpleBasicRepository<AcademicApplyEntity> repository;
+var entity = await repository.FindAsync(x => x.ApplyId == id, cancellationToken: token);
 ```
 
-通用仓储 ISimpleBasicRepository<TEntity> 支持单主键和联合主键，创建时要求实体已映射且具有主键。带 TKey 的仓储额外校验只有一个主键，且主键 CLR 类型与 TKey 完全一致；无主键实体不受支持。查询默认不跟踪，遵守全局查询过滤器。更新和删除通过映射主键匹配已跟踪实体，并排除临时主键。字符串、Guid、整数主键的生成规则由 EF 模型决定。
+通用仓储 ISimpleBasicRepository<TEntity> 支持单主键和联合主键，创建时要求实体已映射且具有主键。无主键实体不受支持。查询默认不跟踪，遵守全局查询过滤器。更新和删除通过映射主键匹配已跟踪实体，并排除临时主键。字符串、Guid、整数主键的生成规则由 EF 模型决定。
 
 `UpdateProperties` 会复用同主键的已跟踪实体，并仅复制指定字段。上下文中其他已有修改仍会随保存提交，不会被清除。对带并发令牌的实体，优先查询跟踪实体后修改，以保留正确的原始令牌；扩展包不隐藏并发冲突或数据库异常。
 

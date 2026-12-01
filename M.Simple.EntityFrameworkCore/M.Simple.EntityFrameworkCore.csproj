@@ -3,8 +3,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0.6</Version>
-    <PackageReleaseNotes>Breaking API simplification: retain only ISimpleBasicRepository&lt;TEntity&gt; for single and composite keys. Replace GetByKeyAsync with FindAsync predicates and RemoveByIdAsync with FindAsync plus Remove. Rename repository FirstOrDefaultAsync/ListAsync to FindAsync/FindListAsync and IUnitOfWork to ISimpleUnitOfWork. Update tests, sample and documentation for the single-generic API.</PackageReleaseNotes>
+    <Version>1.0.0.7</Version>
+    <PackageReleaseNotes>Breaking changes: retain only ISimpleBasicRepository&lt;TEntity&gt;; remove IEntity&lt;TKey&gt; and Entity&lt;TKey&gt;; rename IUnitOfWork to ISimpleUnitOfWork and repository FirstOrDefaultAsync/ListAsync to FindAsync/FindListAsync. Replace key convenience methods with predicate queries. Add WhereBetween, WhereAny, keyset ToBatchesAsync and parameterized InsertInBatchesAsync for Pomelo MySQL and Microsoft SQL Server. Batch inserts do not return generated IDs; existing transactions are reused, otherwise each batch commits independently.</PackageReleaseNotes>
     <Authors>Mr.Sunny</Authors>
     <Description>EF Core repositories, unit of work, conditional operations and pagination.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
