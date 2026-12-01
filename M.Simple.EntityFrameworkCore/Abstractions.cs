@@ -25,6 +25,10 @@ public interface ISimpleBasicRepository<TEntity> where TEntity : class
     Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default);
     void Add(TEntity entity);
     void AddRange(IEnumerable<TEntity> entities);
+    /// <summary>Tracks an entity, allowing asynchronous value generation. Requires SaveChangesAsync.</summary>
+    Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
+    /// <summary>Tracks entities, allowing asynchronous value generation. Requires SaveChangesAsync.</summary>
+    Task AddRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default);
     /// <summary>Marks writable scalar properties as modified. Requires SaveChangesAsync.</summary>
     void Update(TEntity entity);
     void UpdateRange(IEnumerable<TEntity> entities);

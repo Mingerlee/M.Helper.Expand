@@ -35,6 +35,10 @@ public sealed class SimpleBasicRepository<TEntity> : ISimpleBasicRepository<TEnt
         => (predicate is null ? Query() : Query().Where(predicate)).CountAsync(cancellationToken);
     public void Add(TEntity entity) => Set.Add(entity);
     public void AddRange(IEnumerable<TEntity> entities) => Set.AddRange(entities);
+    public async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)
+        => await Set.AddAsync(entity, cancellationToken).ConfigureAwait(false);
+    public Task AddRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
+        => Set.AddRangeAsync(entities, cancellationToken);
     public void Remove(TEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);

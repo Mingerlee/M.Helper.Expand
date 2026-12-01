@@ -3,8 +3,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0.6</Version>
-    <PackageReleaseNotes>Republish assembly interception registration with the optional runtime adapter and without transactional interception changes.</PackageReleaseNotes>
+    <Version>1.0.0.7</Version>
+    <PackageReleaseNotes>Add SimpleContainerTool.SetContainer for one-line root provider binding and automatic unbinding on application shutdown. Add BeginLifetimeScope and Resolve support with synchronous and asynchronous scope disposal. Standalone providers support explicit Initialize and Reset.</PackageReleaseNotes>
     <Authors>Mr.Sunny</Authors>
     <Description>A lightweight .NET dependency injection container with assembly scanning and standard hosting integration.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

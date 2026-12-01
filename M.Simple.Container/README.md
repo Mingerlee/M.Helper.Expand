@@ -2,7 +2,7 @@
 
 .NET 8 依赖注入容器。沿用 `IServiceCollection` 注册和构造函数注入，增加程序集扫描、按接口筛选和一行 Host 接入。
 
-当前版本 `1.0.0.6`，采用四段版本号；程序集扫描支持按标记接口注册代理，并通过运行时适配 Interception，不增加相互包引用。性能数据以仓库内基准结果为准。尚不支持 Native AOT。
+当前版本 `1.0.0.7`，采用四段版本号；新增 `SimpleContainerTool` 静态解析入口。程序集扫描支持按标记接口注册代理，并通过运行时适配 Interception，不增加相互包引用。性能数据以仓库内基准结果为准。尚不支持 Native AOT。
 
 ## ASP.NET Core 接入
 
@@ -21,6 +21,25 @@ app.Run();
 ```
 
 业务类正常使用构造函数注入；每个 Web 请求有独立作用域，不需要手动解析服务。
+
+## 手动解析：兼容 Autofac 调用风格
+
+在 `builder.Build()` 后绑定根容器，应用停止时解除绑定：
+
+```csharp
+SimpleContainerTool.SetContainer(app.Services);
+```
+
+`SetContainer` 会自动在应用停止时解除绑定。非 Host 环境可使用 `Initialize(serviceProvider)`，并在容器释放前调用 `Reset(serviceProvider)`。
+
+然后可以手动创建独立作用域：
+
+```csharp
+using var scope = SimpleContainerTool.BeginLifetimeScope();
+var service = scope.Resolve<IUserService>();
+```
+
+这套入口不依赖 Autofac 包。同一进程只能绑定一个应用容器；它创建的作用域独立于当前 Web 请求。Scoped 服务必须在作用域释放前使用，不能保存到外部继续使用。含仅支持异步释放的服务时使用 `await using`。`Reset` 只解除绑定，不释放应用拥有的容器。
 
 ## 批量注册：替代 Autofac 程序集扫描
 

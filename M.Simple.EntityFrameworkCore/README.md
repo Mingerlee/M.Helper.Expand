@@ -1,6 +1,6 @@
 # M.Simple.EntityFrameworkCore
 
-.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 `1.0.0.8`。提供单主键及联合主键实体仓储、工作单元、条件查询、DTO 分页和 EF 原生条件更新/删除。
+.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 `1.0.0.9`。提供单主键及联合主键实体仓储、工作单元、条件查询、DTO 分页和 EF 原生条件更新/删除。
 
 1.0.0.7 包含不兼容 API 变更：仅保留单泛型仓储，移除实体基类及接口，工作单元改名为 ISimpleUnitOfWork。升级前请按下方迁移说明调整调用方。
 
@@ -135,6 +135,13 @@ if (toRemove is not null)
 ```
 
 `AddRange` / `RemoveRange` 用于多个实体，仍通过 EF 跟踪和保存，并非原生批量 SQL。`Remove` 和 `RemoveRange` 均为物理删除。多仓储修改通过同一个 `ISimpleUnitOfWork` 一次保存。
+
+新增操作也提供 `AddAsync(entity, token)`、`AddRangeAsync(entities, token)`，支持需要异步访问数据库的值生成器。它们仍只添加跟踪状态，不立即保存，必须调用 `SaveChangesAsync(token)` 才会插入数据。普通自增主键通常使用同步 `Add` 即可。`Update`、`UpdateRange`、`UpdateProperties`、`Remove`、`RemoveRange` 只修改内存跟踪状态，保留同步 API；数据库写入由异步保存完成，不使用 `Task.Run` 包装。
+
+```csharp
+await products.AddAsync(product, token);
+await unitOfWork.SaveChangesAsync(token);
+```
 
 已移除 IEntity<TKey> 接口和 Entity<TKey> 基类，实体自行声明主键属性，无需继承或实现公共实体类型。仓储从 EF 模型读取主键，支持 [Key] 标注或 Fluent API 的 HasKey 配置；属性名和数据库列名可以自行定义。名为 Id 的属性可由 EF 按约定识别为主键。原先继承 Entity<TKey> 的实体需要移除继承并自行声明主键属性；直接实现 IEntity<TKey> 或使用其泛型约束的调用方需要同步移除引用。
 

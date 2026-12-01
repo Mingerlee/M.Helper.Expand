@@ -3,8 +3,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0.8</Version>
-    <PackageReleaseNotes>Add combined AddSimpleEfCore registration for DbContext, repositories and optional SQL logging. Add opt-in DbCommandInterceptor logging for synchronous/asynchronous success, slow commands, failures and cancellations. Parameter values are disabled by default; opt-in requires redaction. Include SQL/parameter length limits and logging failure isolation. Direct InsertInBatchesAsync commands are excluded.</PackageReleaseNotes>
+    <Version>1.0.0.9</Version>
+    <PackageReleaseNotes>Add AddAsync and AddRangeAsync repository methods with cancellation support and asynchronous EF value generation. Added entities remain tracked until SaveChangesAsync persists them; database-generated identities are populated on save.</PackageReleaseNotes>
     <Authors>Mr.Sunny</Authors>
     <Description>EF Core repositories, unit of work, conditional operations and pagination.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
