@@ -12,8 +12,8 @@ public class UnitOfWorkTransactionTests
     private ServiceProvider _provider = null!;
     private IServiceScope _scope = null!;
     private TestContext Db => _scope.ServiceProvider.GetRequiredService<TestContext>();
-    private IUnitOfWork Work => _scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-    private ISimpleBasicRepository<Product, long> Products => _scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Product, long>>();
+    private ISimpleUnitOfWork Work => _scope.ServiceProvider.GetRequiredService<ISimpleUnitOfWork>();
+    private ISimpleBasicRepository<Product> Products => _scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Product>>();
 
     [TestInitialize]
     public async Task Initialize()
@@ -94,7 +94,7 @@ public class UnitOfWorkTransactionTests
         Assert.AreEqual(0, Db.ChangeTracker.Entries().Count());
         Assert.AreEqual("changed", updated.Name); // Detaching does not restore object values.
         Assert.AreEqual(0, await Work.SaveChangesAsync());
-        Assert.AreEqual("original", (await Products.GetByKeyAsync(updated.Id))!.Name);
+        Assert.AreEqual("original", (await Products.FindAsync(x => x.Id == updated.Id))!.Name);
         Assert.AreEqual(2, await Products.CountAsync());
         await Work.BeginTransactionAsync();
         Products.Add(new Product { Name = "fresh" });

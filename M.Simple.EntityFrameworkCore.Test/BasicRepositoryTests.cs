@@ -9,7 +9,7 @@ namespace M.Simple.EntityFrameworkCore.Test;
 public class BasicRepositoryTests
 {
     [TestMethod]
-    public async Task RepositoriesShareContextAndSupportTypedKeyOperations()
+    public async Task RepositoriesShareContextAndSupportPredicateOperations()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
@@ -22,31 +22,29 @@ public class BasicRepositoryTests
         var db = scope.ServiceProvider.GetRequiredService<ShortKeyContext>();
         await db.Database.EnsureCreatedAsync();
 
-        ISimpleBasicRepository<IntRecord, int> GetInts() => scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<IntRecord, int>>();
-        ISimpleBasicRepository<LongRecord, long> GetLongs() => scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<LongRecord, long>>();
+        ISimpleBasicRepository<IntRecord> GetInts() => scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<IntRecord>>();
+        ISimpleBasicRepository<LongRecord> GetLongs() => scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<LongRecord>>();
         var ints = GetInts();
         var longs = GetLongs();
         Assert.AreSame(ints, GetInts());
         Assert.AreSame(longs, GetLongs());
-        ISimpleBasicRepository<IntRecord, int> typedInts = ints;
-        ISimpleBasicRepository<LongRecord, long> typedLongs = longs;
-        var generalInts = scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<IntRecord, int>>();
-        var generalLongs = scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<LongRecord, long>>();
-        var work = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var generalInts = scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<IntRecord>>();
+        var generalLongs = scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<LongRecord>>();
+        var work = scope.ServiceProvider.GetRequiredService<ISimpleUnitOfWork>();
         var intRecord = new IntRecord { Name = "int" };
         var longRecord = new LongRecord { Name = "long" };
         ints.Add(intRecord);
         longs.Add(longRecord);
-        Assert.AreEqual(0, await typedInts.CountAsync());
-        Assert.AreEqual(0, await typedLongs.CountAsync());
+        Assert.AreEqual(0, await ints.CountAsync());
+        Assert.AreEqual(0, await longs.CountAsync());
         await work.SaveChangesAsync();
         db.ChangeTracker.Clear();
-        Assert.AreEqual("int", (await ints.GetByKeyAsync(intRecord.Id))!.Name);
-        Assert.AreEqual("long", (await longs.GetByKeyAsync(longRecord.Id))!.Name);
+        Assert.AreEqual("int", (await ints.FindAsync(x => x.Id == intRecord.Id))!.Name);
+        Assert.AreEqual("long", (await longs.FindAsync(x => x.Id == longRecord.Id))!.Name);
         Assert.AreEqual(0, db.ChangeTracker.Entries().Count());
 
-        var trackedInt = await generalInts.GetByKeyAsync(intRecord.Id, tracking: true);
-        var trackedLong = await generalLongs.GetByKeyAsync(longRecord.Id, tracking: true);
+        var trackedInt = await generalInts.FindAsync(x => x.Id == intRecord.Id, tracking: true);
+        var trackedLong = await generalLongs.FindAsync(x => x.Id == longRecord.Id, tracking: true);
         ints.Update(new IntRecord { Id = intRecord.Id, Name = "updated int" });
         longs.Update(new LongRecord { Id = longRecord.Id, Name = "updated long" });
         Assert.AreEqual("updated int", trackedInt!.Name);
@@ -54,33 +52,33 @@ public class BasicRepositoryTests
         Assert.AreEqual(2, db.ChangeTracker.Entries().Count());
         await work.SaveChangesAsync();
         db.ChangeTracker.Clear();
-        Assert.AreEqual("updated int", (await generalInts.GetByKeyAsync(intRecord.Id))!.Name);
-        Assert.AreEqual("updated long", (await generalLongs.GetByKeyAsync(longRecord.Id))!.Name);
+        Assert.AreEqual("updated int", (await generalInts.FindAsync(x => x.Id == intRecord.Id))!.Name);
+        Assert.AreEqual("updated long", (await generalLongs.FindAsync(x => x.Id == longRecord.Id))!.Name);
 
-        Assert.IsTrue(await ints.RemoveByIdAsync(intRecord.Id));
-        Assert.IsTrue(await longs.RemoveByIdAsync(longRecord.Id));
+        ints.Remove((await ints.FindAsync(x => x.Id == intRecord.Id, tracking: true))!);
+        longs.Remove((await longs.FindAsync(x => x.Id == longRecord.Id, tracking: true))!);
         Assert.AreEqual(1, await generalInts.CountAsync());
         Assert.AreEqual(1, await generalLongs.CountAsync());
         await work.SaveChangesAsync();
-        Assert.IsNull(await generalInts.GetByKeyAsync(intRecord.Id));
-        Assert.IsNull(await generalLongs.GetByKeyAsync(longRecord.Id));
-        Assert.IsFalse(await ints.RemoveByIdAsync(intRecord.Id));
-        Assert.IsFalse(await longs.RemoveByIdAsync(longRecord.Id));
+        Assert.IsNull(await generalInts.FindAsync(x => x.Id == intRecord.Id));
+        Assert.IsNull(await generalLongs.FindAsync(x => x.Id == longRecord.Id));
     }
 
     [TestMethod]
     public void RepositoryImplementationsDoNotAllowInheritance()
     {
-        Assert.IsTrue(typeof(SimpleBasicRepository<,>).IsSealed);
+        Assert.IsTrue(typeof(SimpleBasicRepository<>).IsSealed);
     }
 
-    public sealed class IntRecord : Entity<int>
+    public sealed class IntRecord
     {
+        public int Id { get; set; }
         public string Name { get; set; } = "";
     }
 
-    public sealed class LongRecord : Entity<long>
+    public sealed class LongRecord
     {
+        public long Id { get; set; }
         public string Name { get; set; } = "";
     }
 

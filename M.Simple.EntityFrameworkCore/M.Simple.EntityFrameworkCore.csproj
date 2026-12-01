@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Version>1.0.0.6</Version>
-    <PackageReleaseNotes>Breaking API simplification: ISimpleBasicRepository&lt;TEntity&gt; supports single and composite keys; ISimpleBasicRepository&lt;TEntity,TKey&gt; retains typed single-key operations. Keys are read from EF metadata without IEntity constraints. Repository implementations are sealed. Remove Int/Long shortcuts, database adapter packages and native bulk writer APIs; configure DbContext using the chosen EF provider.</PackageReleaseNotes>
+    <PackageReleaseNotes>Breaking API simplification: retain only ISimpleBasicRepository&lt;TEntity&gt; for single and composite keys. Replace GetByKeyAsync with FindAsync predicates and RemoveByIdAsync with FindAsync plus Remove. Rename repository FirstOrDefaultAsync/ListAsync to FindAsync/FindListAsync and IUnitOfWork to ISimpleUnitOfWork. Update tests, sample and documentation for the single-generic API.</PackageReleaseNotes>
     <Authors>Mr.Sunny</Authors>
     <Description>EF Core repositories, unit of work, conditional operations and pagination.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>

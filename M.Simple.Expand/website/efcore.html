@@ -15,7 +15,7 @@ public sealed class AcademicApplyRepository(
     public Task&lt;AcademicApplyEntity?&gt; GetAcademicApplyByIdAsync(int id, CancellationToken token)
         =&gt; repository.GetByKeyAsync(id, cancellationToken: token);
 }</code></pre></div>
-<p>注册 DbContext 和 AddSimpleEfCore 后，注册业务仓储。仅需通用 CRUD 的业务服务可直接注入 ISimpleBasicRepository&lt;TEntity, int&gt; 等基础接口；保存与事务仍通过同一作用域的 IUnitOfWork 完成。</p>
+<p>注册 DbContext 和 AddSimpleEfCore 后，注册业务仓储。仅需通用 CRUD 的业务服务可直接注入 ISimpleBasicRepository&lt;TEntity, int&gt; 等基础接口；保存与事务仍通过同一作用域的 ISimpleUnitOfWork 完成。</p>
 <p>通过程序集扫描注册业务仓储时，业务接口不要继承基础仓储接口，否则业务仓储可能被注册为其自身构造函数所需的基础接口，造成循环依赖。已有继承实现需要迁移为上述组合方式；此变更不兼容原有派生类。</p>
 <h2 id="仓储接口1004">仓储接口（1.0.0.4）</h2>
 <p>通用仓储接口由 <code>IRepository&lt;TEntity, TKey&gt;</code> 改名为 <code>ISimpleBasicRepository&lt;TEntity, TKey&gt;</code>，保留主键类型参数和原有方法。升级时需要同步修改使用方的接口引用及自定义实现。</p>
@@ -29,7 +29,7 @@ ISimpleBasicRepository&lt;Label, Guid&gt; labels;    // 其他主键类型继续
 <div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">modelBuilder.Entity&lt;OrderDetail&gt;()
     .HasKey(x =&gt; new { x.OrderId, x.ProductId });
 
-// 构造函数注入 ISimpleBasicRepository&lt;OrderDetail&gt; repository 和 IUnitOfWork unitOfWork
+// 构造函数注入 ISimpleBasicRepository&lt;OrderDetail&gt; repository 和 ISimpleUnitOfWork unitOfWork
 var detail = await repository.FirstOrDefaultAsync(
     x =&gt; x.OrderId == orderId &amp;&amp; x.ProductId == productId,
     tracking: true, cancellationToken: token);
@@ -50,7 +50,7 @@ services.AddDbContext&lt;AppDbContext&gt;(options =&gt; options.UseSqlServer(con
 services.AddSimpleEfCore&lt;AppDbContext&gt;();</code></pre></div>
 <p>MySQL 同样先使用对应提供程序的 UseMySql 配置 DbContext，再调用 AddSimpleEfCore。仅允许一个默认上下文，仓储和工作单元均为 Scoped。</p>
 <h2 id="基础-crud">基础 CRUD</h2>
-<p>通过构造函数注入 <code>ISimpleBasicRepository&lt;Product, long&gt;</code> 与 <code>IUnitOfWork</code>：</p>
+<p>通过构造函数注入 <code>ISimpleBasicRepository&lt;Product, long&gt;</code> 与 <code>ISimpleUnitOfWork</code>：</p>
 <div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">var product = new Product { Name = &quot;示例商品&quot;, Price = 10 };
 products.Add(product);
 await unitOfWork.SaveChangesAsync(token); // 此时写入数据库并回填普通新增的主键
@@ -74,7 +74,7 @@ await unitOfWork.SaveChangesAsync(token);
 
 var found = await products.RemoveByIdAsync(product.Id, token); // 查不到返回 false
 if (found) await unitOfWork.SaveChangesAsync(token);</code></pre></div>
-<p><code>AddRange</code> / <code>RemoveRange</code> 用于多个实体，仍通过 EF 跟踪和保存，并非原生批量 SQL。<code>Remove</code>、<code>RemoveRange</code> 和 <code>RemoveByIdAsync</code> 均为物理删除。多仓储修改通过同一个 <code>IUnitOfWork</code> 一次保存。</p>
+<p><code>AddRange</code> / <code>RemoveRange</code> 用于多个实体，仍通过 EF 跟踪和保存，并非原生批量 SQL。<code>Remove</code>、<code>RemoveRange</code> 和 <code>RemoveByIdAsync</code> 均为物理删除。多仓储修改通过同一个 <code>ISimpleUnitOfWork</code> 一次保存。</p>
 <p>实体无需实现 IEntity&lt;TKey&gt;。仓储从 EF 模型读取主键，支持 [Key] 标注或 Fluent API 的 HasKey 配置；属性名和数据库列名可以自行定义。Entity&lt;TKey&gt; 仍可作为默认提供 Id 的可选基类。</p>
 <div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">public class AcademicApplyEntity
 {
@@ -126,7 +126,7 @@ catch (Exception original)
     throw;
 }</code></pre></div>
 <p>事务边界与限制：</p>
-<ul><li>工作单元、仓储和前后置方法必须使用同一 Scoped DbContext。事务包含数据库操作，不自动覆盖邮件、HTTP、Redis 等外部副作用。</li><li>事务保存或提交失败（包括取消）后，后续保存/提交会被拒绝，必须显式回滚或结束作用域；SaveChangesAndCommitAsync 不自动回滚。业务自身抛错但未调用保存时，仍需调用方按约定回滚，不能吞掉异常后提交。</li><li>成功提交或回滚后释放事务，可再开启新事务；事务结束方法没有活动事务时不会静默成功。Commit 发生网络错误时实际提交结果可能不确定，不应自动重试。</li><li>只管理由本工作单元 Begin 创建的事务。遇到 DbContext 外部事务或环境事务时拒绝 Begin，不接管、不提交或回滚外部事务；普通 SaveChangesAsync 仍可参与外部事务，由其所有者管理。</li><li>工作单元实现 IDisposable/IAsyncDisposable，由 DI 在作用域结束时释放未结束事务（关系型提供程序通常回滚未提交事务），从不自动提交，也不释放由 DI 单独管理的 DbContext。</li><li>成功回滚后自动调用 <code>ChangeTracker.Clear()</code>，分离当前 DbContext 的全部实体，包括事务前已跟踪的实体和未保存的新增、修改、删除，无需业务再次调用。不会还原实体对象的属性或主键；继续操作应重新查询并跟踪实体。回滚失败时不清理跟踪，修复后可再次回滚；释放工作单元及外部直接回滚不触发此清理。此行为从 1.0.0.3 起提供。</li><li>不支持跨线程并行操作；不要在工作单元之外直接提交、替换或释放它拥有的事务。对这类事务归属变化会在保存/提交前检查并报错。</li><li>不自动启用重试。配置提供程序重试策略时，事务与执行策略的组合仍由调用方负责；不要无条件重放含外部副作用的业务。</li><li>提交成功后的事务释放也可能抛异常，此时不能视为业务尚未提交；不能据此盲目重试业务。</li><li>IUnitOfWork 新增接口成员，自定义实现者升级源码时也需实现这些成员。</li></ul>
+<ul><li>工作单元、仓储和前后置方法必须使用同一 Scoped DbContext。事务包含数据库操作，不自动覆盖邮件、HTTP、Redis 等外部副作用。</li><li>事务保存或提交失败（包括取消）后，后续保存/提交会被拒绝，必须显式回滚或结束作用域；SaveChangesAndCommitAsync 不自动回滚。业务自身抛错但未调用保存时，仍需调用方按约定回滚，不能吞掉异常后提交。</li><li>成功提交或回滚后释放事务，可再开启新事务；事务结束方法没有活动事务时不会静默成功。Commit 发生网络错误时实际提交结果可能不确定，不应自动重试。</li><li>只管理由本工作单元 Begin 创建的事务。遇到 DbContext 外部事务或环境事务时拒绝 Begin，不接管、不提交或回滚外部事务；普通 SaveChangesAsync 仍可参与外部事务，由其所有者管理。</li><li>工作单元实现 IDisposable/IAsyncDisposable，由 DI 在作用域结束时释放未结束事务（关系型提供程序通常回滚未提交事务），从不自动提交，也不释放由 DI 单独管理的 DbContext。</li><li>成功回滚后自动调用 <code>ChangeTracker.Clear()</code>，分离当前 DbContext 的全部实体，包括事务前已跟踪的实体和未保存的新增、修改、删除，无需业务再次调用。不会还原实体对象的属性或主键；继续操作应重新查询并跟踪实体。回滚失败时不清理跟踪，修复后可再次回滚；释放工作单元及外部直接回滚不触发此清理。此行为从 1.0.0.3 起提供。</li><li>不支持跨线程并行操作；不要在工作单元之外直接提交、替换或释放它拥有的事务。对这类事务归属变化会在保存/提交前检查并报错。</li><li>不自动启用重试。配置提供程序重试策略时，事务与执行策略的组合仍由调用方负责；不要无条件重放含外部副作用的业务。</li><li>提交成功后的事务释放也可能抛异常，此时不能视为业务尚未提交；不能据此盲目重试业务。</li><li>ISimpleUnitOfWork 新增接口成员，自定义实现者升级源码时也需实现这些成员。</li></ul>
 <h2 id="查询与分页">查询与分页</h2>
 <div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">var page = await products.Query()
     .WhereIf(!string.IsNullOrWhiteSpace(keyword), p =&gt; p.Name.Contains(keyword!))
@@ -140,7 +140,7 @@ catch (Exception original)
     setters =&gt; setters.SetProperty(p =&gt; p.Price, 0m), token);
 int deleted = await products.ExecuteDeleteAsync(p =&gt; !p.Enabled, token);</code></pre></div>
 <p>这两个方法由 EF 翻译为集合 SQL，立即执行，无需 SaveChangesAsync；遵守全局查询过滤器，不刷新已跟踪实体。需要乐观并发控制时，将版本条件加入 predicate 并检查影响行数。</p>
-<p>普通 AddRange、UpdateRange、RemoveRange 属于 EF 跟踪操作，需要通过 IUnitOfWork 保存。</p>
+<p>普通 AddRange、UpdateRange、RemoveRange 属于 EF 跟踪操作，需要通过 ISimpleUnitOfWork 保存。</p>
 <h2 id="版本与验证">版本与验证</h2>
 <p>目标框架为 .NET 8，EF Core 8.0.22。运行测试与内存 SQLite 示例：</p>
 <div class="code-block"><div class="code-toolbar"><span>powershell</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="powershell">dotnet test M.Simple.EntityFrameworkCore.Test/M.Simple.EntityFrameworkCore.Test.csproj

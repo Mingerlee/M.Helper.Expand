@@ -4,9 +4,7 @@ using Microsoft.EntityFrameworkCore.Query;
 
 namespace M.Simple.EntityFrameworkCore;
 
-public interface IEntity<TKey> { TKey Id { get; set; } }
-public abstract class Entity<TKey> : IEntity<TKey> { public TKey Id { get; set; } = default!; }
-public interface IUnitOfWork
+public interface ISimpleUnitOfWork
 {
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     /// <summary>Begins a unit-of-work-owned transaction. Existing transactions cannot be nested or adopted.</summary>
@@ -21,8 +19,8 @@ public interface IUnitOfWork
 public interface ISimpleBasicRepository<TEntity> where TEntity : class
 {
     IQueryable<TEntity> Query(bool tracking = false);
-    Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool tracking = false, CancellationToken cancellationToken = default);
-    Task<List<TEntity>> ListAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default);
+    Task<TEntity?> FindAsync(Expression<Func<TEntity, bool>> predicate, bool tracking = false, CancellationToken cancellationToken = default);
+    Task<List<TEntity>> FindListAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default);
     Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
     Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken cancellationToken = default);
     void Add(TEntity entity);
@@ -39,13 +37,6 @@ public interface ISimpleBasicRepository<TEntity> where TEntity : class
     void Remove(TEntity entity);
     void RemoveRange(IEnumerable<TEntity> entities);
 }
-/// <summary>A single-key repository with strongly typed key operations.</summary>
-public interface ISimpleBasicRepository<TEntity, TKey> : ISimpleBasicRepository<TEntity> where TEntity : class
-{
-    Task<TEntity?> GetByKeyAsync(TKey id, bool tracking = false, CancellationToken cancellationToken = default);
-    Task<bool> RemoveByIdAsync(TKey id, CancellationToken cancellationToken = default);
-}
-
 public interface ISimpleDbContext { DbContext Context { get; } }
 internal sealed class SimpleDbContext<TContext>(TContext context) : ISimpleDbContext where TContext : DbContext
 { public DbContext Context => context; }

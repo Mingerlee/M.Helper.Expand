@@ -26,8 +26,8 @@ public class CompositeRepositoryTests
         var rows = scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Detail>>();
         Assert.AreSame(rows, scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Detail>>());
         var singles = scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Single>>();
-        var typedSingles = scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Single, int>>();
-        var work = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var resolvedSingles = scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Single>>();
+        var work = scope.ServiceProvider.GetRequiredService<ISimpleUnitOfWork>();
         rows.AddRange([
             new() { OrderId = 1, ProductId = 10, Name = "a" },
             new() { OrderId = 1, ProductId = 20, Name = "b" },
@@ -38,11 +38,11 @@ public class CompositeRepositoryTests
         await work.SaveChangesAsync();
         db.ChangeTracker.Clear();
         Assert.AreEqual(3, await rows.CountAsync());
-        Assert.IsNull(await rows.FirstOrDefaultAsync(x => x.OrderId == 9));
-        Assert.IsNotNull(await typedSingles.GetByKeyAsync(single.Id));
+        Assert.IsNull(await rows.FindAsync(x => x.OrderId == 9));
+        Assert.IsNotNull(await resolvedSingles.FindAsync(x => x.Id == single.Id));
         Assert.AreEqual(0, db.ChangeTracker.Entries().Count());
 
-        var tracked = await rows.FirstOrDefaultAsync(x => x.OrderId == 1 && x.ProductId == 20, tracking: true);
+        var tracked = await rows.FindAsync(x => x.OrderId == 1 && x.ProductId == 20, tracking: true);
         rows.Update(new Detail { OrderId = 1, ProductId = 20, Name = "updated" });
         Assert.AreEqual("updated", tracked!.Name);
         rows.UpdateProperties(new Detail { OrderId = 1, ProductId = 20, Name = "partial" }, x => x.Name);
@@ -50,8 +50,8 @@ public class CompositeRepositoryTests
         Assert.ThrowsException<ArgumentException>(() => rows.UpdateProperties(
             new Detail { OrderId = 1, ProductId = 20 }, x => x.ProductId));
         await work.SaveChangesAsync();
-        Assert.AreEqual("a", (await rows.FirstOrDefaultAsync(x => x.OrderId == 1 && x.ProductId == 10))!.Name);
-        Assert.AreEqual("c", (await rows.FirstOrDefaultAsync(x => x.OrderId == 2 && x.ProductId == 10))!.Name);
+        Assert.AreEqual("a", (await rows.FindAsync(x => x.OrderId == 1 && x.ProductId == 10))!.Name);
+        Assert.AreEqual("c", (await rows.FindAsync(x => x.OrderId == 2 && x.ProductId == 10))!.Name);
 
         await work.BeginTransactionAsync();
         rows.RemoveRange([new Detail { OrderId = 1, ProductId = 20 }, new Detail { OrderId = 2, ProductId = 10 }]);
@@ -70,8 +70,13 @@ public class CompositeRepositoryTests
         Assert.AreEqual(1, await rows.ExecuteDeleteAsync(x => x.OrderId == 1 && x.ProductId == 20));
         Assert.AreEqual(2, await rows.CountAsync());
 
-        Assert.ThrowsException<NotSupportedException>(() =>
-            scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Detail, int>>());
+        Assert.AreEqual(2, await rows.ExecuteUpdateAsync(x => true,
+            setters => setters.SetProperty(x => x.Name, "visible-only")));
+        Assert.AreEqual("hidden", (await rows.Query().IgnoreQueryFilters()
+            .SingleAsync(x => x.OrderId == 9)).Name);
+        Assert.AreEqual(2, await rows.ExecuteDeleteAsync(x => true));
+        Assert.AreEqual(1, await rows.Query().IgnoreQueryFilters().CountAsync());
+
         Assert.IsTrue(typeof(SimpleBasicRepository<>).IsSealed);
     }
 
@@ -82,7 +87,11 @@ public class CompositeRepositoryTests
         public string Name { get; set; } = "";
     }
 
-    public sealed class Single : Entity<int> { public string Name { get; set; } = ""; }
+    public sealed class Single
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+    }
     public sealed class CompositeContext(DbContextOptions<CompositeContext> options) : DbContext(options)
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder)

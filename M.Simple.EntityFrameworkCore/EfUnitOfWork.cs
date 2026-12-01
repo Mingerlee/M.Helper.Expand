@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace M.Simple.EntityFrameworkCore;
 
-internal sealed class EfUnitOfWork(ISimpleDbContext accessor) : IUnitOfWork, IDisposable, IAsyncDisposable
+internal sealed class EfUnitOfWork(ISimpleDbContext accessor) : ISimpleUnitOfWork, IDisposable, IAsyncDisposable
 {
     private IDbContextTransaction? _transaction;
     private bool _rollbackRequired;

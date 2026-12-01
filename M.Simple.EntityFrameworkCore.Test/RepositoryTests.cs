@@ -12,8 +12,8 @@ public class RepositoryTests
     private ServiceProvider provider = null!;
     private IServiceScope scope = null!;
     private TestContext Db => scope.ServiceProvider.GetRequiredService<TestContext>();
-    private ISimpleBasicRepository<Product, long> Products => scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Product, long>>();
-    private IUnitOfWork Work => scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+    private ISimpleBasicRepository<Product> Products => scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Product>>();
+    private ISimpleUnitOfWork Work => scope.ServiceProvider.GetRequiredService<ISimpleUnitOfWork>();
 
     [TestInitialize]
     public async Task Initialize()
@@ -45,30 +45,30 @@ public class RepositoryTests
         await Work.SaveChangesAsync();
         Assert.IsTrue(product.Id > 0);
         Db.ChangeTracker.Clear();
-        Assert.IsNotNull(await Products.GetByKeyAsync(product.Id));
+        Assert.IsNotNull(await Products.FindAsync(x => x.Id == product.Id));
         Assert.AreEqual(0, Db.ChangeTracker.Entries().Count());
-        var tracked = await Products.GetByKeyAsync(product.Id, true);
+        var tracked = await Products.FindAsync(x => x.Id == product.Id, true);
         tracked!.Name = "updated";
         await Work.SaveChangesAsync();
         Assert.IsTrue(await Products.AnyAsync(p => p.Name == "updated"));
-        Assert.IsTrue(await Products.RemoveByIdAsync(product.Id));
+        Products.Remove((await Products.FindAsync(x => x.Id == product.Id, tracking: true))!);
         Assert.AreEqual(1, await Products.CountAsync());
         await Work.SaveChangesAsync();
         Assert.AreEqual(0, await Products.CountAsync());
-        Assert.IsFalse(await Products.RemoveByIdAsync(product.Id));
+        Assert.IsNull(await Products.FindAsync(x => x.Id == product.Id));
     }
 
     [TestMethod]
     public async Task RepositoriesShareOneUnitOfWork()
     {
         Products.AddRange([new() { Name = "a" }, new() { Name = "b" }]);
-        var labels = scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Label, Guid>>();
+        var labels = scope.ServiceProvider.GetRequiredService<ISimpleBasicRepository<Label>>();
         var id = Guid.NewGuid();
         labels.Add(new Label { Id = id, Text = "label" });
         await Work.SaveChangesAsync();
         Assert.AreEqual(2, await Products.CountAsync());
-        Assert.AreEqual("label", (await labels.GetByKeyAsync(id))!.Text);
-        Products.RemoveRange(await Products.ListAsync());
+        Assert.AreEqual("label", (await labels.FindAsync(x => x.Id == id))!.Text);
+        Products.RemoveRange(await Products.FindListAsync());
         await Work.SaveChangesAsync();
         Assert.AreEqual(0, await Products.CountAsync());
     }
@@ -82,7 +82,7 @@ public class RepositoryTests
         Db.ChangeTracker.Clear();
         Products.UpdateProperties(new Product { Id = entity.Id, Price = 25 }, p => p.Price);
         await Work.SaveChangesAsync();
-        var result = await Products.GetByKeyAsync(entity.Id);
+        var result = await Products.FindAsync(x => x.Id == entity.Id);
         Assert.AreEqual("keep", result!.Name);
         Assert.AreEqual(25m, result.Price);
     }
@@ -117,7 +117,7 @@ public class RepositoryTests
         Products.AddRange([first, second]);
         Products.Remove(second);
         await Work.SaveChangesAsync();
-        Assert.AreEqual("keep", (await Products.ListAsync()).Single().Name);
+        Assert.AreEqual("keep", (await Products.FindListAsync()).Single().Name);
     }
 
     [TestMethod]
@@ -158,14 +158,19 @@ public class RepositoryTests
 }
 
 public enum ProductStatus { Draft, Ready }
-public sealed class Product : Entity<long>
+public sealed class Product
 {
+    public long Id { get; set; }
     public string Name { get; set; } = "";
     public decimal Price { get; set; }
     public bool Enabled { get; set; }
     public ProductStatus Status { get; set; }
 }
-public sealed class Label : Entity<Guid> { public string Text { get; set; } = ""; }
+public sealed class Label
+{
+    public Guid Id { get; set; }
+    public string Text { get; set; } = "";
+}
 public sealed class TestContext(DbContextOptions<TestContext> options) : DbContext(options)
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)

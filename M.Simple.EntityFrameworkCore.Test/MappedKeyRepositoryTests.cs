@@ -17,16 +17,16 @@ public class MappedKeyRepositoryTests
         await connection.OpenAsync();
         await using var db = new KeyContext(new DbContextOptionsBuilder<KeyContext>().UseSqlite(connection).Options);
         await db.Database.EnsureCreatedAsync();
-        var repository = new SimpleBasicRepository<Apply, int>(new Accessor(db));
+        var repository = new SimpleBasicRepository<Apply>(new Accessor(db));
         var first = new Apply { Name = "first" };
         var second = new Apply { Name = "second" };
         repository.AddRange([first, second]);
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        Assert.AreEqual("first", (await repository.GetByKeyAsync(first.ApplyId))!.Name);
+        Assert.AreEqual("first", (await repository.FindAsync(x => x.ApplyId == first.ApplyId))!.Name);
         Assert.AreEqual(0, db.ChangeTracker.Entries().Count());
-        var tracked = await repository.GetByKeyAsync(first.ApplyId, tracking: true);
+        var tracked = await repository.FindAsync(x => x.ApplyId == first.ApplyId, tracking: true);
         repository.Update(new Apply { ApplyId = first.ApplyId, Name = "updated" });
         Assert.AreEqual("updated", tracked!.Name);
         repository.UpdateProperties(new Apply { ApplyId = first.ApplyId, Name = "partial" }, x => x.Name);
@@ -41,10 +41,10 @@ public class MappedKeyRepositoryTests
         repository.AddRange([pendingA, pendingB]);
         repository.Remove(pendingB);
         await db.SaveChangesAsync();
-        Assert.AreEqual("keep", (await repository.ListAsync()).Single().Name);
-        Assert.IsTrue(await repository.RemoveByIdAsync(pendingA.ApplyId));
+        Assert.AreEqual("keep", (await repository.FindListAsync()).Single().Name);
+        repository.Remove((await repository.FindAsync(x => x.ApplyId == pendingA.ApplyId, tracking: true))!);
         await db.SaveChangesAsync();
-        Assert.IsFalse(await repository.RemoveByIdAsync(pendingA.ApplyId));
+        Assert.IsNull(await repository.FindAsync(x => x.ApplyId == pendingA.ApplyId));
     }
 
     [TestMethod]
@@ -54,17 +54,17 @@ public class MappedKeyRepositoryTests
         await connection.OpenAsync();
         await using var db = new KeyContext(new DbContextOptionsBuilder<KeyContext>().UseSqlite(connection).Options);
         await db.Database.EnsureCreatedAsync();
-        var repository = new SimpleBasicRepository<CodeRecord, string>(new Accessor(db));
+        var repository = new SimpleBasicRepository<CodeRecord>(new Accessor(db));
         repository.AddRange([new() { Code = "visible" }, new() { Code = "hidden" }]);
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
-        Assert.IsNotNull(await repository.GetByKeyAsync("visible"));
-        Assert.IsNull(await repository.GetByKeyAsync("hidden"));
-        Assert.IsFalse(await repository.RemoveByIdAsync("hidden"));
+        Assert.IsNotNull(await repository.FindAsync(x => x.Code == "visible"));
+        Assert.IsNull(await repository.FindAsync(x => x.Code == "hidden"));
+        Assert.IsNull(await repository.FindAsync(x => x.Code == "hidden"));
         Assert.AreEqual(0, db.ChangeTracker.Entries().Count());
         repository.Update(new CodeRecord { Code = "visible", Name = "changed" });
         await db.SaveChangesAsync();
-        Assert.AreEqual("changed", (await repository.GetByKeyAsync("visible"))!.Name);
+        Assert.AreEqual("changed", (await repository.FindAsync(x => x.Code == "visible"))!.Name);
     }
 
     [TestMethod]
@@ -72,10 +72,10 @@ public class MappedKeyRepositoryTests
     {
         using var db = new KeyContext(new DbContextOptionsBuilder<KeyContext>().UseSqlite("Data Source=:memory:").Options);
         var accessor = new Accessor(db);
-        Assert.ThrowsException<InvalidOperationException>(() => new SimpleBasicRepository<Apply, long>(accessor));
-        Assert.ThrowsException<NotSupportedException>(() => new SimpleBasicRepository<Composite, int>(accessor));
-        Assert.ThrowsException<InvalidOperationException>(() => new SimpleBasicRepository<Keyless, int>(accessor));
-        Assert.ThrowsException<InvalidOperationException>(() => new SimpleBasicRepository<Unmapped, int>(accessor));
+        Assert.IsNotNull(new SimpleBasicRepository<Apply>(accessor));
+        Assert.IsNotNull(new SimpleBasicRepository<Composite>(accessor));
+        Assert.ThrowsException<InvalidOperationException>(() => new SimpleBasicRepository<Keyless>(accessor));
+        Assert.ThrowsException<InvalidOperationException>(() => new SimpleBasicRepository<Unmapped>(accessor));
     }
 
     public sealed class Apply
