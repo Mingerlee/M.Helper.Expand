@@ -1,13 +1,13 @@
 # M.Simple.Expand
 
-.NET 8 通用扩展包，覆盖字符串、日期、集合、模型转换、校验和配置；邮件、FTP、自动注入已拆为独立包。当前源码包版本为 `3.0.0.1`。
+.NET 8 通用扩展包，覆盖字符串、日期、集合、模型转换、校验和配置；邮件、FTP、自动注入已拆为独立包。当前源码包版本为 `3.0.0.2`。
 
 扩展方法导入 `M.Simple.Expand`，服务分别导入 `M.Simple.Services.Email`、`M.Simple.Services.Ftp`、`M.Simple.Services.DependencyInjection`，需安装对应独立包；模型、枚举和特性分别位于 `Models`、`Enums`、`Attributes` 命名空间。以下行为以当前仓库源码为准，使用已发布 NuGet 包时请核对对应版本。
 
 ## 安装
 
 ```powershell
-dotnet add package M.Simple.Expand --version 3.0.0.1
+dotnet add package M.Simple.Expand --version 3.0.0.2
 ```
 
 安装命令要求所用包源中已发布该版本。自行构建时，在本目录执行：
@@ -16,7 +16,7 @@ dotnet add package M.Simple.Expand --version 3.0.0.1
 dotnet pack M.Simple.Expand.csproj --configuration Release
 ```
 
-产物位于 `bin/Release/M.Simple.Expand.3.0.0.1.nupkg`，可将 `bin/Release` 配置为本地 NuGet 源；同一解决方案内也可直接引用本项目。库依赖 Configuration 和 PinYinConverterCore，具体版本以项目文件为准。使用默认 DI 容器的宿主还需引用 `Microsoft.Extensions.DependencyInjection`。
+产物位于 `bin/Release/M.Simple.Expand.3.0.0.2.nupkg`，可将 `bin/Release` 配置为本地 NuGet 源；同一解决方案内也可直接引用本项目。库依赖 Configuration 和 PinYinConverterCore，具体版本以项目文件为准。使用默认 DI 容器的宿主还需引用 `Microsoft.Extensions.DependencyInjection`。
 
 ## 快速使用
 
@@ -32,6 +32,29 @@ var remaining = new[] { 1, 2, 2, 3, 4 }.ExceptItems(new[] { 2, 4 }).ToArray(); /
 Dictionary<string, int>? values = null;
 values = values.Merges(new Dictionary<string, int> { ["A"] = 1, ["B"] = 2 });
 ```
+
+## System.Text.Json 转换器（3.0.0.2 起）
+
+四个转换器均位于 `M.Simple.Expand` 命名空间，需显式注册才生效：
+
+```csharp
+using M.Simple.Expand;
+
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.Converters.Add(new LongToStringConverter());
+    options.JsonSerializerOptions.Converters.Add(new NullableLongToStringConverter());
+    options.JsonSerializerOptions.Converters.Add(new SysTextDecimalConverter());
+    options.JsonSerializerOptions.Converters.Add(new SysTextDateFormatConverter());
+});
+```
+
+- `LongToStringConverter`：`long` 输出为字符串，读取数字或整数字符串；null、空白、无效或超出范围的字符串读作 0。
+- `NullableLongToStringConverter`：`long?` 输出为字符串，null 保持为 null；空白、无效或超出范围的字符串读作 null。两个 long 转换器对不支持的 Token、非整数或超出范围的 JSON 数字抛出 `JsonException`。前端保持 ID 为字符串。
+- `SysTextDecimalConverter`：`decimal`（及自动适配的 `decimal?`）输出为 JSON 数字，使用 `Math.Round(value, 2)` 保留两位小数，中点取偶；读取数字或数字字符串，不在读取时舍入，无效输入抛出 `JsonException`。
+- `SysTextDateFormatConverter`：仅处理 `DateTime?`，输出 `yyyy/MM/dd`，null 输出空字符串；读取日期字符串，null、空字符串或无效日期读作 null。日期输出会舍弃时间部分。修正了旧版 `CanConvert` 与 `DateTime?` 类型不匹配的问题。
+
+上述解析与输出使用固定区域性。可以只注册需要的转换器；`3.0.0.1` 不包含这些新增类型。
 
 ## 功能分类
 

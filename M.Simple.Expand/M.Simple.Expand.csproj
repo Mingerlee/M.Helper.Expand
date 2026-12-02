@@ -8,8 +8,9 @@
 	  <Title>M.Simple.Expand</Title>
 	  <Copyright>Copyright Sunny</Copyright>
 	  <Description>Base class help extension package</Description>
-	  <FileVersion>3.0.0.1</FileVersion>
-	  <PackageVersion>3.0.0.1</PackageVersion>
+	  <FileVersion>3.0.0.2</FileVersion>
+	  <PackageVersion>3.0.0.2</PackageVersion>
+      <PackageReleaseNotes>Add System.Text.Json converters LongToStringConverter, NullableLongToStringConverter, SysTextDecimalConverter and SysTextDateFormatConverter. Preserve long precision as JSON strings, support decimal number/string input and nullable date formatting, with invariant culture handling.</PackageReleaseNotes>
 	  <Authors>Mr.Sunny</Authors>
 	  <GenerateDocumentationFile>True</GenerateDocumentationFile>
 	  <PackageReadmeFile>README.md</PackageReadmeFile>
