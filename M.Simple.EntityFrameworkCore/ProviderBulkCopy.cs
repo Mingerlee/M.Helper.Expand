@@ -19,10 +19,11 @@ internal static class ProviderBulkCopy
         return false;
     }
 
-    public static async Task<bool> ServerLocalInfileEnabledAsync(DbConnection connection,
+    public static async Task<bool> ServerLocalInfileEnabledAsync(DbConnection connection, DbTransaction? transaction,
         CancellationToken cancellationToken)
     {
         await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText = "SELECT @@GLOBAL.local_infile";
         return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false)) != 0;
     }
@@ -157,6 +158,18 @@ internal static class ProviderBulkCopy
 
     private static async Task<object?> AwaitResultAsync(object taskObject)
     {
+        if (taskObject is ValueTask valueTask)
+        {
+            await valueTask.ConfigureAwait(false);
+            return null;
+        }
+        if (taskObject is not Task)
+        {
+            var type = taskObject.GetType();
+            if (!type.IsGenericType || type.GetGenericTypeDefinition() != typeof(ValueTask<>))
+                throw new NotSupportedException($"Unsupported bulk-copy awaitable '{type.FullName}'.");
+            taskObject = type.GetMethod(nameof(ValueTask<int>.AsTask), Type.EmptyTypes)!.Invoke(taskObject, null)!;
+        }
         var task = (Task)taskObject;
         await task.ConfigureAwait(false);
         return task.GetType().IsGenericType ? task.GetType().GetProperty("Result")!.GetValue(task) : null;

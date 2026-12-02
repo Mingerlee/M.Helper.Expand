@@ -3,8 +3,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0.9</Version>
-    <PackageReleaseNotes>Add AddAsync and AddRangeAsync repository methods with cancellation support and asynchronous EF value generation. Added entities remain tracked until SaveChangesAsync persists them; database-generated identities are populated on save.</PackageReleaseNotes>
+    <Version>1.0.1.1</Version>
+    <PackageReleaseNotes>Fix MySQL bulk insert capability checks inside caller transactions and await Task/ValueTask bulk-copy operations before completing or rolling back batches.</PackageReleaseNotes>
     <Authors>Mr.Sunny</Authors>
     <Description>EF Core repositories, unit of work, conditional operations and pagination.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>

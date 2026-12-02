@@ -109,7 +109,8 @@ public static class BatchInsertExtensions
                     {
                         var clientAllowed = ProviderBulkCopy.HasClientLocalInfile(connection);
                         var serverAllowed = clientAllowed
-                            && await ProviderBulkCopy.ServerLocalInfileEnabledAsync(connection, cancellationToken).ConfigureAwait(false);
+                            && await ProviderBulkCopy.ServerLocalInfileEnabledAsync(connection,
+                                context.Database.CurrentTransaction?.GetDbTransaction(), cancellationToken).ConfigureAwait(false);
                         if (!serverAllowed)
                         {
                             if (mode == BatchInsertMode.NativeBulkCopy)
