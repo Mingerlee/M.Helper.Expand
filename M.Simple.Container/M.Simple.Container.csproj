@@ -3,8 +3,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0.7</Version>
-    <PackageReleaseNotes>Add SimpleContainerTool.SetContainer for one-line root provider binding and automatic unbinding on application shutdown. Add BeginLifetimeScope and Resolve support with synchronous and asynchronous scope disposal. Standalone providers support explicit Initialize and Reset.</PackageReleaseNotes>
+    <Version>1.0.0.8</Version>
+    <PackageReleaseNotes>Add SimpleContainerTool.Resolve&lt;T&gt; to resolve services from the current request scope using a provider callback configured through SetContainer or Initialize. Preserve request-scoped service identity and disposal ownership. Reject missing request scopes and root-provider callbacks; background work continues to use BeginLifetimeScope.</PackageReleaseNotes>
     <Authors>Mr.Sunny</Authors>
     <Description>A lightweight .NET dependency injection container with assembly scanning and standard hosting integration.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
