@@ -1,5 +1,23 @@
 [
   {
+    "name": "M.Simple.Authorization",
+    "slug": "authorization",
+    "title": "页面、操作与数据范围权限",
+    "version": "1.0.0"
+  },
+  {
+    "name": "M.Simple.Authorization.AspNetCore",
+    "slug": "authorization-aspnetcore",
+    "title": "Web 鉴权与页面按钮能力",
+    "version": "1.0.0"
+  },
+  {
+    "name": "M.Simple.Authorization.EntityFrameworkCore",
+    "slug": "authorization-efcore",
+    "title": "数据范围 SQL 过滤与权限存储",
+    "version": "1.0.0"
+  },
+  {
     "name": "M.Simple.Logging",
     "slug": "logging",
     "title": "日志与日志工作台",

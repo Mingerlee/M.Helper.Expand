@@ -87,6 +87,18 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.Container.Sample",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.Container.Benchmarks", "M.Simple.Container.Benchmarks\M.Simple.Container.Benchmarks.csproj", "{7974C323-CD4C-4B35-A874-F07BE88629EA}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "M.Simple.Authorizations", "M.Simple.Authorizations", "{2E29255D-5930-2C78-213F-D364190F681A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.Authorization", "M.Simple.Authorization\M.Simple.Authorization.csproj", "{0D9293BF-F246-485C-90B1-45821340103F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.Authorization.AspNetCore", "M.Simple.Authorization.AspNetCore\M.Simple.Authorization.AspNetCore.csproj", "{A3A526F4-7F37-464A-8730-A70AD5BC7A49}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.Authorization.EntityFrameworkCore", "M.Simple.Authorization.EntityFrameworkCore\M.Simple.Authorization.EntityFrameworkCore.csproj", "{9F2E4645-DC24-4F7C-8BDD-54DBD50ED4E5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.Authorization.Sample", "M.Simple.Authorization.Sample\M.Simple.Authorization.Sample.csproj", "{3E4C28F1-8454-4D4D-99FC-1A0497120179}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.Authorization.Test", "M.Simple.Authorization.Test\M.Simple.Authorization.Test.csproj", "{A1D0F4F1-8186-421C-8A13-1E87D26EA681}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -225,6 +237,26 @@ Global
 		{7974C323-CD4C-4B35-A874-F07BE88629EA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7974C323-CD4C-4B35-A874-F07BE88629EA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7974C323-CD4C-4B35-A874-F07BE88629EA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0D9293BF-F246-485C-90B1-45821340103F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0D9293BF-F246-485C-90B1-45821340103F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0D9293BF-F246-485C-90B1-45821340103F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0D9293BF-F246-485C-90B1-45821340103F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3A526F4-7F37-464A-8730-A70AD5BC7A49}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3A526F4-7F37-464A-8730-A70AD5BC7A49}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3A526F4-7F37-464A-8730-A70AD5BC7A49}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3A526F4-7F37-464A-8730-A70AD5BC7A49}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F2E4645-DC24-4F7C-8BDD-54DBD50ED4E5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F2E4645-DC24-4F7C-8BDD-54DBD50ED4E5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F2E4645-DC24-4F7C-8BDD-54DBD50ED4E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F2E4645-DC24-4F7C-8BDD-54DBD50ED4E5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3E4C28F1-8454-4D4D-99FC-1A0497120179}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3E4C28F1-8454-4D4D-99FC-1A0497120179}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3E4C28F1-8454-4D4D-99FC-1A0497120179}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3E4C28F1-8454-4D4D-99FC-1A0497120179}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1D0F4F1-8186-421C-8A13-1E87D26EA681}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1D0F4F1-8186-421C-8A13-1E87D26EA681}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1D0F4F1-8186-421C-8A13-1E87D26EA681}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1D0F4F1-8186-421C-8A13-1E87D26EA681}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -263,6 +295,11 @@ Global
 		{8679EF44-31E2-4C3A-B203-7CD25A86C391} = {3EF8CE75-6BD6-454C-A015-FB14E57C3E79}
 		{DA3FF482-5C2A-4A61-97C9-ED02A9C03AFC} = {3EF8CE75-6BD6-454C-A015-FB14E57C3E79}
 		{7974C323-CD4C-4B35-A874-F07BE88629EA} = {3EF8CE75-6BD6-454C-A015-FB14E57C3E79}
+		{0D9293BF-F246-485C-90B1-45821340103F} = {2E29255D-5930-2C78-213F-D364190F681A}
+		{A3A526F4-7F37-464A-8730-A70AD5BC7A49} = {2E29255D-5930-2C78-213F-D364190F681A}
+		{9F2E4645-DC24-4F7C-8BDD-54DBD50ED4E5} = {2E29255D-5930-2C78-213F-D364190F681A}
+		{3E4C28F1-8454-4D4D-99FC-1A0497120179} = {2E29255D-5930-2C78-213F-D364190F681A}
+		{A1D0F4F1-8186-421C-8A13-1E87D26EA681} = {2E29255D-5930-2C78-213F-D364190F681A}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {495B3D5B-73CE-48C4-9E1C-F11AE185D5A8}

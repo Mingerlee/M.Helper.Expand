@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="M.Simple 使用文档、API 说明与可运行示例"><title>Web 鉴权与页面按钮能力 · M.Simple.Expand</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css?v=20261125-nav2"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-root=""><a class="skip-link" href="#main-content">跳到正文</a><aside class="sidebar" id="sidebar"><a class="brand" href="index.html"><span class="brand-icon">M.</span><span>M.Simple.Expand<small>Expand 原版手册</small></span></a><div class="nav-scroll"><div class="nav-label">开始</div><a class="nav-item " href="index.html">文档首页</a><a class="nav-item " href="quickstart.html">快速开始</a><a class="nav-item " href="samples.html">运行示例</a><a class="nav-item " href="sample-output.html">示例运行结果</a><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Expand</summary><a class="nav-item " href="guides/strings.html">字符串</a><a class="nav-item " href="guides/chinese.html">中文与拼音</a><a class="nav-item " href="guides/datetime.html">日期与时间</a><a class="nav-item " href="guides/money.html">金额</a><a class="nav-item " href="guides/collections.html">集合与比较器</a><a class="nav-item " href="guides/dictionary.html">字典</a><a class="nav-item " href="guides/enums.html">枚举</a><a class="nav-item " href="guides/datatable.html">DataTable</a><a class="nav-item " href="guides/comparison.html">实体比较与赋值</a><a class="nav-item " href="guides/crypto.html">加解密与摘要</a><a class="nav-item " href="guides/configuration.html">配置读取</a><a class="nav-item " href="guides/identifiers.html">GUID 与编码</a><a class="nav-item " href="guides/validation.html">校验特性</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization</summary><a class="nav-item " href="authorization.html">页面、操作与数据范围权限</a></details><details class="nav-package-group" open><summary class="nav-label nav-package">M.Simple.Authorization.AspNetCore</summary><a class="nav-item active" href="authorization-aspnetcore.html" aria-current="page">Web 鉴权与页面按钮能力</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization.EntityFrameworkCore</summary><a class="nav-item " href="authorization-efcore.html">数据范围 SQL 过滤与权限存储</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Logging</summary><a class="nav-item " href="logging.html">日志与日志工作台</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching</summary><a class="nav-item " href="caching.html">内存缓存与统一缓存接口</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.Redis</summary><a class="nav-item " href="caching-redis.html">Redis 缓存接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.MongoDB</summary><a class="nav-item " href="caching-mongodb.html">MongoDB 缓存接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.Dashboard</summary><a class="nav-item " href="caching-dashboard.html">缓存管理工作台</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Interception</summary><a class="nav-item " href="interception.html">接口 AOP 与前后置钩子</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Email</summary><a class="nav-item " href="email.html">邮件服务接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Ftp</summary><a class="nav-item " href="ftp.html">FTP 文件服务接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.DependencyInjection</summary><a class="nav-item " href="dependency-injection.html">特性注册与属性装配</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.AspNetCore.Response</summary><a class="nav-item " href="response.html">MVC 统一响应</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.EntityFrameworkCore</summary><a class="nav-item " href="efcore.html">基础仓储与工作单元</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Helper.Expand</summary><a class="nav-item " href="helper-expand.html">旧综合扩展包</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Container</summary><a class="nav-item " href="container.html">容器接入与程序集扫描</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.AspNetCore.Response.Swagger</summary><a class="nav-item " href="response-swagger.html">统一响应与 Swagger</a></details><div class="nav-label">参考</div><a class="nav-item " href="api.html">API 与源码索引</a><a class="nav-item " href="publishing.html">本地站点发布</a></div><div class="sidebar-footer"><span class="status-dot"></span>.NET 8 · 3.0.0.2</div></aside><div class="nav-backdrop" hidden></div><div class="workspace"><header class="topbar"><div class="topbar-left"><button class="menu-button" type="button" aria-label="切换导航" aria-controls="sidebar" aria-expanded="false">☰</button><span class="breadcrumb">文档<span>/</span>M.Simple.Authorization.AspNetCore</span></div><div class="topbar-actions"><button class="search-trigger" type="button"><span>搜索文档与 API</span><kbd>Ctrl K</kbd></button><a href="https://github.com/Mingerlee/M.Helper.Expand" target="_blank" rel="noopener" class="repository-link">原版项目 ↗</a></div></header><div class="content-grid"><main id="main-content" class="document"><div class="document-label">M.Simple.Authorization.AspNetCore</div><h1 id="msimpleauthorizationaspnetcore">M.Simple.Authorization.AspNetCore</h1>
+<p>.NET 8 页面和按钮权限的 ASP.NET Core Policy 接入。依赖 M.Simple.Authorization 和 Microsoft.AspNetCore.App，不依赖 EF Core。</p>
+<h2 id="注册">注册</h2>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">using M.Simple.Authorization;
+using M.Simple.Authorization.AspNetCore;
+
+// 宿主自行注册 JWT/Cookie 等认证，以及定义、角色和授权来源。
+builder.Services.AddScoped&lt;IPermissionDefinitionProvider, MyDefinitions&gt;();
+builder.Services.AddScoped&lt;IPermissionGrantStore, MyGrantStore&gt;();
+builder.Services.AddSimpleAuthorizationAspNetCore(options =&gt;
+{
+    options.SubjectIdClaimType = System.Security.Claims.ClaimTypes.NameIdentifier;
+    options.TenantIdClaimType = &quot;tenant_id&quot;;
+    options.RequireTenantId = true;
+});
+builder.Services.AddScoped&lt;ISubjectRoleProvider, MyExistingRoles&gt;();
+
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapSimplePermissionCapabilities();
+app.MapGet(&quot;/orders&quot;, () =&gt; &quot;由业务查询返回订单&quot;)
+    .RequirePermission(&quot;orders&quot;, &quot;access&quot;)
+    .RequirePermission(&quot;orders&quot;, &quot;read&quot;);</code></pre></div>
+<p>上面的 <code>MyDefinitions/MyGrantStore/MyExistingRoles</code> 为宿主实现；可运行的完整实现见 <code>M.Simple.Authorization.Sample/Program.cs</code>。使用默认 EF 存储时改为 <code>AddSimpleAuthorizationStore&lt;AppDbContext&gt;()</code> 即可注册定义与授权来源。</p>
+<p>MVC 支持类或方法特性：</p>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">[RequirePermission(&quot;orders&quot;, &quot;export&quot;)]
+public async Task&lt;IActionResult&gt; Export(CancellationToken cancellationToken)
+{
+    // 在业务查询中继续应用 export 操作的数据范围。
+    return Ok(await orderService.ExportAsync(cancellationToken));
+}</code></pre></div>
+<p>多个权限要求为 AND；不自动推断其他操作，也不自动应用数据过滤。ASP.NET Core 的 <code>[AllowAnonymous]</code> 仍按标准行为跳过鉴权，应由宿主明确使用。</p>
+<h2 id="身份及响应">身份及响应</h2>
+<p>默认从已认证身份的 NameIdentifier 读取用户 ID，从 <code>subject_type</code> 读取主体类型（默认 user），从 <code>tenant_id</code> 读取租户。同一主体和租户必须来自同一个已认证身份，不从请求头获取业务身份。</p>
+<p>未认证返回标准 Challenge；已认证但不满足权限返回 Forbid。JWT 通常对应 401/403，Cookie 的跳转行为由宿主认证方案控制。配置错误不伪装成授权成功，由宿主异常处理记录和返回 500。</p>
+<p>已有命名策略、默认策略和回退策略保留。此包注册 <code>IAuthorizationPolicyProvider</code>；已有自定义 PolicyProvider 的应用需要合并两者逻辑，不能用后注册覆盖来同时支持两套动态策略。</p>
+<h2 id="页面和按钮能力">页面和按钮能力</h2>
+<p><code>MapSimplePermissionCapabilities()</code> 显式映射已认证接口 <code>GET /permissions/{resource}</code>：</p>
+<div class="code-block"><div class="code-toolbar"><span>json</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="json">{
+  &quot;resource&quot;: &quot;orders&quot;,
+  &quot;canAccess&quot;: true,
+  &quot;actions&quot;: [&quot;access&quot;, &quot;read&quot;, &quot;export&quot;]
+}</code></pre></div>
+<p>没有自动注册菜单或授权管理接口。前端按 actions 控制按钮；API 执行时再次鉴权。自定义能力接口可直接调用 <code>IPermissionService.GetCapabilitiesAsync</code>。</p>
+<p>后台任务不依赖 <code>IPermissionSubjectAccessor.Current</code>，直接构造受信任的 <code>PermissionSubject</code> 调用核心服务。</p>
+<h2 id="运行示例">运行示例</h2>
+<div class="code-block"><div class="code-toolbar"><span>powershell</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="powershell">dotnet run --project M.Simple.Authorization.Sample -- --urls http://127.0.0.1:5196
+curl.exe -H &quot;Authorization: Bearer demo-alice&quot; http://127.0.0.1:5196/permissions/orders
+curl.exe -H &quot;Authorization: Bearer demo-alice&quot; http://127.0.0.1:5196/orders</code></pre></div>
+<p>固定 demo 凭据只由示例认证处理器识别，实际应用继续使用自己的认证系统。</p><footer class="page-footer">M.Simple <span>原版扩展与服务使用手册</span><a href="index.html">返回首页 ↑</a></footer></main><aside class="page-toc"><div>本页内容</div><a class="toc-level-2" href="#注册">注册</a><a class="toc-level-2" href="#身份及响应">身份及响应</a><a class="toc-level-2" href="#页面和按钮能力">页面和按钮能力</a><a class="toc-level-2" href="#运行示例">运行示例</a></aside></div></div><dialog class="search-dialog"><div class="search-dialog-header"><label class="sr-only" for="search-input">搜索文档</label><input id="search-input" placeholder="搜索方法名、包名或关键字…" autocomplete="off"><button class="close-search" type="button" aria-label="关闭搜索">Esc</button></div><div class="search-results" aria-live="polite"></div><div class="search-hint">输入关键字搜索全部文档 · 按 Esc 关闭</div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

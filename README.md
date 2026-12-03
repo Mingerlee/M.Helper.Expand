@@ -1,5 +1,7 @@
 # M.Helper.Expand
 
+新增通用权限包：**[M.Simple.Authorization](M.Simple.Authorization/README.md)**（权限计算与数据范围）、[ASP.NET Core 接入](M.Simple.Authorization.AspNetCore/README.md)、[EF Core 数据过滤与可选权限存储](M.Simple.Authorization.EntityFrameworkCore/README.md)。支持页面、按钮、按操作划分的数据权限，以及已有角色系统适配。[完整 Web 示例](M.Simple.Authorization.Sample/README.md)。
+
 新增 **[M.Simple.Container](M.Simple.Container/README.md)**：.NET 8 独立依赖注入容器，一行 Host 接入，支持程序集批量注册、按接口筛选、三种生命周期及同步/异步释放。[Web 示例](M.Simple.Container.Sample/README.md)，性能比较见 `M.Simple.Container.Benchmarks`。
 
 新增 **[M.Simple.Services.Interception](M.Simple.Services.Interception/README.md)**：接口 AOP 代理，支持同步/异步方法前后钩子、方法与类型特性筛选及 DI 生命周期。[可运行示例](M.Simple.Services.Interception.Sample/README.md)。1.0.0.3 支持前置修改参数、后置替换返回值；1.0.0.2 起支持按方法名指定前后置特性。
