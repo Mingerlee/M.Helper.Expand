@@ -1,6 +1,6 @@
 # JSON 序列化
 
-适用 M.Simple.Expand 3.0.0.2 / .NET 8，命名空间 `M.Simple.Expand`。四个转换器用于 System.Text.Json。
+适用 M.Simple.Expand 4.0.0.1 / .NET 8，命名空间 `M.Simple.Expand`。四个转换器用于 System.Text.Json。
 
 ## MVC 配置
 

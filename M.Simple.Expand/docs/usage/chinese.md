@@ -1,6 +1,6 @@
 # 中文与拼音
 
-拼音、首字母、中文日期与农历。适用 M.Simple.Expand 3.0.0.2 / .NET 8。
+中文日期与农历使用 M.Simple.Expand / .NET 8；拼音、首字母直接使用独立 M.Simple.Pinyin。当前源码已移除旧拼音扩展，调用方需单独引用新包；综合示例已添加项目引用。
 
 ## 可运行示例
 
@@ -10,16 +10,18 @@ dotnet run --project docs/samples/M.Simple.Expand.Samples.csproj --configuration
 
 ```csharp
 using M.Simple.Expand;
+using M.Simple.Pinyin; // 本次新增：拼音改为独立包。
 
 static partial class Demo
 {
     public static void Chinese()
     {
-        Console.WriteLine("中国".ToPinYin());
-        Console.WriteLine("中国".ToFirstPinyin());
+        Console.WriteLine("中国".ToPinyin());
+        Console.WriteLine("中国".ToPinyinInitials());
         Console.WriteLine(new DateTime(2026, 11, 11).ToChineseDateString());
         Console.WriteLine(new DateTime(2026, 11, 11).ToLunarCalendarDate());
-        Check(!string.IsNullOrWhiteSpace("中国".ToPinYin()), "拼音转换");
+        Check("中国".ToPinyin() == "zhongguo", "独立包全拼转换");
+        Check("中国".ToPinyinInitials() == "zg", "独立包首字母转换");
     }
 }
 ```
@@ -28,7 +30,7 @@ static partial class Demo
 
 ## 使用规则与边界
 
-- 拼音由 PinYinConverterCore 提供；ToPinYin 返回拼音，ToFirstPinyin 返回首字母。多音字结果由库和实现决定，不等同于人名或地名语义识别。
+- 拼音由独立 M.Simple.Pinyin 提供；ToPinyin 返回全拼，ToPinyinInitials 返回首字母，默认小写。完整安装、配置和自定义词典见[独立拼音包](../pinyin.md)。多音字词组覆盖范围有限，不等同于人名或地名语义识别。
 
 - ToChineseDateString、ToChineseDateTimeString 提供中文日期显示，ToLunarCalendarDate 调用 ChineseCalendarHelper。
 

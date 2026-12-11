@@ -12,8 +12,8 @@ ABC123
 cba
 
 [chinese]
-ZHONGGUO
-ZG
+zhongguo
+zg
 2026年11月11日
 农历二零二六年十月初三
 

@@ -1,0 +1,33 @@
+{
+  "repository": "https://github.com/mozillazg/pinyin-data",
+  "revision": "056e333e26926c3f532519264ec32a6c71aafed2",
+  "sources": [
+    {
+      "file": "kMandarin.txt",
+      "url": "https://raw.githubusercontent.com/mozillazg/pinyin-data/056e333e26926c3f532519264ec32a6c71aafed2/kMandarin.txt",
+      "sha256": "643c38f4a533ac6f25d16390c3b09df41bac8e8f476da88cd18371fdb299198a"
+    },
+    {
+      "file": "kHanyuPinyin.txt",
+      "url": "https://raw.githubusercontent.com/mozillazg/pinyin-data/056e333e26926c3f532519264ec32a6c71aafed2/kHanyuPinyin.txt",
+      "sha256": "edb91d53e81b158242ecc2ea779c70a4ae9391054300eafe7fa60d18ad237504"
+    },
+    {
+      "file": "kXHC1983.txt",
+      "url": "https://raw.githubusercontent.com/mozillazg/pinyin-data/056e333e26926c3f532519264ec32a6c71aafed2/kXHC1983.txt",
+      "sha256": "7ade5b5750c92d39dec2151075ebcca323afe6af452349f54438d950b1dd4eeb"
+    }
+  ],
+  "sourcePriority": "kMandarin, kHanyuPinyin, kXHC1983; preserve source order, merge duplicate toneless readings",
+  "normalization": "Unicode NFD; remove combining tone marks; u plus diaeresis becomes v; lowercase",
+  "projectSupplement": [
+    "U+3007 = ling",
+    "U+20BB7 = ji (variant of U+5409)"
+  ],
+  "characterCount": 44366,
+  "outputSha256": "2ad6d3292fec18d151f607a55e77747f2e7b2fca115405dc4d712659ced1694f",
+  "licenses": [
+    "pinyin-data MIT",
+    "Unicode-3.0"
+  ]
+}

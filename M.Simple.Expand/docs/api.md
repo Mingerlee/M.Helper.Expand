@@ -1806,18 +1806,6 @@ System.String ToEnumText[T](System.Nullable`1[System.Int32])
 
 重载或注释详情请对照功能手册与源码。
 
-### ToFirstPinyin
-
-```text
-System.String ToFirstPinyin(System.String)
-```
-
-M.Simple.Expand扩展汉字转化为拼音首字母
-
-- chineseStr：汉字
-
-返回：首字母
-
 ### ToFormatMoney
 
 ```text
@@ -1893,18 +1881,6 @@ System.String ToPastCurrentTime(System.DateTime, System.Nullable`1[System.DateTi
 M.Simple.Expand扩展距离当前时间过去多久
 
 - language：语言：中文；英文
-
-### ToPinYin
-
-```text
-System.String ToPinYin(System.String)
-```
-
-M.Simple.Expand扩展汉字转化为拼音
-
-- chineseStr：汉字
-
-返回：全拼
 
 ### ToPropertyDictionary
 

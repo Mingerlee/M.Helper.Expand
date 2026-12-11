@@ -1,5 +1,11 @@
 [
   {
+    "name": "M.Simple.Pinyin",
+    "slug": "pinyin",
+    "title": "独立拼音与多音词组",
+    "version": "1.0.0.2"
+  },
+  {
     "name": "M.Simple.Authorization",
     "slug": "authorization",
     "title": "页面、操作与数据范围权限",

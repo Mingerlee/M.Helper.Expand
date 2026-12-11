@@ -17,9 +17,7 @@ namespace M.Simple.Expand.Test
             string str2 = "深圳";
             string str3 = string.Empty;
             string str4 = "一个中文，三个字节,中文符号也算三个字节";
-            Console.WriteLine(str.ToFirstPinyin());
             Console.WriteLine(str1.ToCover());
-            Console.WriteLine(str2.ToPinYin());
             Console.WriteLine(str3.GetValueOrDefault("默认值：default"));
             Console.WriteLine();
             Console.WriteLine(str.GetRealLength());

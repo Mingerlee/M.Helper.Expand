@@ -1,5 +1,11 @@
 # M.Simple.Expand 服务拆分
 
+## 拼音拆分（M.Simple.Expand 4.0.0.1）
+
+`M.Simple.Expand` 已移除 `ToPinYin`、`ToFirstPinyin` 和 `PinYinConverterCore` 依赖，不再自动引入拼音包。调用方直接引用独立 `M.Simple.Pinyin`，添加 `using M.Simple.Pinyin;`，将全拼改为 `text.ToPinyin()`，首字母改为 `text.ToPinyinInitials()`。本次没有调整旧 `M.Helper.Expand`。
+
+这是破坏性 API 变更，升级后须修改调用并重新编译；旧版 DLL 也需重新编译。新包默认小写，需大写时使用 `text.ToPinyin(new PinyinOptions { Uppercase = true })`。新旧词库首读音和词组处理不同，新包对 null 抛出异常、空白原样保留，迁移已有搜索键或排序键前应核对业务结果。完整说明及本地安装步骤见 [M.Simple.Pinyin](M.Simple.Pinyin/README.md)。
+
 本次沿用仓库根目录的平铺结构，仅新增：
 
 ```text

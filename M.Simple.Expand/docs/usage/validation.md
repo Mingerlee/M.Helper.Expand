@@ -1,6 +1,6 @@
 # 校验特性
 
-手机号、邮箱与 DataAnnotations。适用 M.Simple.Expand 3.0.0.2 / .NET 8。
+手机号、邮箱与 DataAnnotations。适用 M.Simple.Expand 4.0.0.1 / .NET 8。
 
 ## 可运行示例
 

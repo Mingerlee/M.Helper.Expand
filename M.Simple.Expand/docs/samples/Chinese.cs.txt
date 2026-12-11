@@ -1,13 +1,15 @@
 using M.Simple.Expand;
+using M.Simple.Pinyin; // 本次新增：拼音改为独立包。
 
 static partial class Demo
 {
     public static void Chinese()
     {
-        Console.WriteLine("中国".ToPinYin());
-        Console.WriteLine("中国".ToFirstPinyin());
+        Console.WriteLine("中国".ToPinyin());
+        Console.WriteLine("中国".ToPinyinInitials());
         Console.WriteLine(new DateTime(2026, 11, 11).ToChineseDateString());
         Console.WriteLine(new DateTime(2026, 11, 11).ToLunarCalendarDate());
-        Check(!string.IsNullOrWhiteSpace("中国".ToPinYin()), "拼音转换");
+        Check("中国".ToPinyin() == "zhongguo", "独立包全拼转换");
+        Check("中国".ToPinyinInitials() == "zg", "独立包首字母转换");
     }
 }

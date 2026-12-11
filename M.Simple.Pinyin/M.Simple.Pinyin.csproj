@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Version>1.0.0.2</Version>
+    <PackageReleaseNotes>Update migration documentation for removal of the pinyin methods from M.Simple.Expand 4.0.0.1. Pinyin runtime behavior and dictionary are unchanged from 1.0.0.1.</PackageReleaseNotes>
+    <Authors>Mr.Sunny</Authors>
+    <Description>Offline Chinese pinyin, initials and phrase matching without third-party runtime dependencies.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>pinyin;chinese;transliteration</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Data/characters.tsv" LogicalName="M.Simple.Pinyin.characters.tsv" />
+    <EmbeddedResource Include="Data/phrases.tsv" LogicalName="M.Simple.Pinyin.phrases.tsv" />
+    <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Update="THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+    <None Update="Data/source-manifest.json" Pack="true" PackagePath="data/source-manifest.json" />
+    <None Update="Licenses/*.txt" Pack="true" PackagePath="licenses/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

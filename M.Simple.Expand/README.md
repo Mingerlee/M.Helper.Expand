@@ -1,13 +1,13 @@
 # M.Simple.Expand
 
-.NET 8 通用扩展包，覆盖字符串、日期、集合、模型转换、校验和配置；邮件、FTP、自动注入已拆为独立包。当前源码包版本为 `3.0.0.2`。
+.NET 8 通用扩展包，覆盖字符串、日期、集合、模型转换、校验和配置；邮件、FTP、自动注入已拆为独立包。当前源码包版本为 `4.0.0.1`。
 
 扩展方法导入 `M.Simple.Expand`，服务分别导入 `M.Simple.Services.Email`、`M.Simple.Services.Ftp`、`M.Simple.Services.DependencyInjection`，需安装对应独立包；模型、枚举和特性分别位于 `Models`、`Enums`、`Attributes` 命名空间。以下行为以当前仓库源码为准，使用已发布 NuGet 包时请核对对应版本。
 
 ## 安装
 
 ```powershell
-dotnet add package M.Simple.Expand --version 3.0.0.2
+dotnet add package M.Simple.Expand --version 4.0.0.1
 ```
 
 安装命令要求所用包源中已发布该版本。自行构建时，在本目录执行：
@@ -16,7 +16,9 @@ dotnet add package M.Simple.Expand --version 3.0.0.2
 dotnet pack M.Simple.Expand.csproj --configuration Release
 ```
 
-产物位于 `bin/Release/M.Simple.Expand.3.0.0.2.nupkg`，可将 `bin/Release` 配置为本地 NuGet 源；同一解决方案内也可直接引用本项目。库依赖 Configuration 和 PinYinConverterCore，具体版本以项目文件为准。使用默认 DI 容器的宿主还需引用 `Microsoft.Extensions.DependencyInjection`。
+产物位于 `bin/Release/M.Simple.Expand.4.0.0.1.nupkg`，可将 `bin/Release` 配置为本地 NuGet 源；同一解决方案内也可直接引用本项目。库依赖 Configuration 系列，具体版本以项目文件为准。使用默认 DI 容器的宿主还需引用 `Microsoft.Extensions.DependencyInjection`。
+
+当前源码已移除 `ToPinYin`、`ToFirstPinyin` 和旧拼音依赖，这是 4.0.0.1 的破坏性 API 变更。拼音请直接引用独立包 [M.Simple.Pinyin](../M.Simple.Pinyin/README.md)，导入 `M.Simple.Pinyin`，使用 `ToPinyin` / `ToPinyinInitials`。通用扩展包不再传递引入任何拼音包。新包默认小写；需大写时传入 `new PinyinOptions { Uppercase = true }`，其他读音及输入规则见[迁移说明](../MIGRATION.md)。
 
 ## 快速使用
 
@@ -60,7 +62,7 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 
 | 分类 | 常用能力 |
 | --- | --- |
-| 字符串、中文与金额 | 遮盖、命名转换、拼音、金额大写及格式化 |
+| 字符串、中文与金额 | 遮盖、命名转换、中文日期、金额大写及格式化；拼音使用独立 M.Simple.Pinyin 包 |
 | 日期与时间 | 日期格式、月份边界、日期差、区间重叠 |
 | 集合、比较器与字典 | 分批、排除、分组、属性比较、覆盖或忽略合并 |
 | 实体与 DataTable | 差异比较、属性赋值、列表与表的往返转换 |
@@ -130,7 +132,7 @@ ftp.GotoFtpDirectory("daily", false); // 本实例目录：reports/daily
 
 ## 使用手册与示例
 
-- [反射扩展](docs/usage/reflection.md)：新增成员查找、属性访问、类型判断和程序集扫描等 API，含示例及边界；尚未发布新的 NuGet 版本。
+- [反射扩展](docs/usage/reflection.md)：新增成员查找、属性访问、类型判断和程序集扫描等 API，含示例及边界；包含在 4.0.0.1 中。
 
 - [完整使用手册](https://github.com/Mingerlee/M.Helper.Expand/blob/main/M.Simple.Expand/docs/usage.md)：15 类功能及当前行为边界。
 - [可运行示例](https://github.com/Mingerlee/M.Helper.Expand/blob/main/M.Simple.Expand/docs/samples/README.md)：包含断言的 .NET 8 控制台示例。

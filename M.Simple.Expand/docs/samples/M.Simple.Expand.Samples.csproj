@@ -12,6 +12,7 @@
     <ProjectReference Include="../../../M.Simple.Services.DependencyInjection/M.Simple.Services.DependencyInjection.csproj" />
     <ProjectReference Include="../../../M.Simple.Services.Ftp/M.Simple.Services.Ftp.csproj" />
     <ProjectReference Include="../../../M.Simple.Services.Email/M.Simple.Services.Email.csproj" />
+    <ProjectReference Include="../../../M.Simple.Pinyin/M.Simple.Pinyin.csproj" />
     <None Update="sample-settings.json" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../M.Simple.Expand.csproj" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.2" />

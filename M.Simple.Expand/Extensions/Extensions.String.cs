@@ -1,4 +1,3 @@
-﻿using Microsoft.International.Converters.PinYinConverter;
 using System.Text;
 
 namespace M.Simple.Expand
@@ -38,58 +37,6 @@ namespace M.Simple.Expand
                     else if (s.Length == 4) return s.Substring(0, 1).PadRight(s.Length - 1, c) + s.Substring(s.Length - 1, 1);
                     else return s.Substring(0, 1) + c + s.Substring(s.Length - 1, 1);
             }
-        }
-        /// <summary>
-        /// <para>M.Simple.Expand扩展</para>
-        /// <para>汉字转化为拼音首字母</para>
-        /// </summary>
-        /// <param name="chineseStr">汉字</param>
-        /// <returns>首字母</returns>
-        public static string ToFirstPinyin(this string chineseStr)
-        {
-            string r = string.Empty;
-            foreach (char obj in chineseStr)
-            {
-                try
-                {
-                    ChineseChar chineseChar = new(obj);
-                    string t = chineseChar.Pinyins[0].ToString();
-                    r += t.Substring(0, 1);
-                }
-                catch
-                {
-                    r += obj.ToString();
-                }
-            }
-            return r;
-        }
-        /// <summary>
-        ///<para>M.Simple.Expand扩展</para>
-        /// <para>汉字转化为拼音</para>
-        /// </summary>
-        /// <param name="chineseStr">汉字</param>
-        /// <returns>全拼</returns>
-        public static string ToPinYin(this string chineseStr)
-        {
-            string r = string.Empty;
-            if (string.IsNullOrWhiteSpace(chineseStr))
-            {
-                return r;
-            }
-            foreach (char obj in chineseStr)
-            {
-                try
-                {
-                    ChineseChar chineseChar = new(obj);
-                    string t = chineseChar.Pinyins[0].ToString();
-                    r += t.Substring(0, t.Length - 1);
-                }
-                catch
-                {
-                    r += obj.ToString();
-                }
-            }
-            return r;
         }
         /// <summary>
         /// <para>M.Simple.Expand扩展</para>

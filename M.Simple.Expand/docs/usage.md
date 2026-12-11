@@ -1,13 +1,13 @@
 # M.Simple.Expand 使用手册
 
-本手册针对 D:/oym/M.Helper.Expand/M.Simple.Expand 当前原版源码，包版本 3.0.0.2，目标框架 .NET 8。它与另一目录的 M.Simple.Extensions 是独立项目，命名空间和 API 不互换。
+本手册针对 D:/oym/M.Helper.Expand/M.Simple.Expand 当前原版源码，包版本 4.0.0.1，目标框架 .NET 8。它与另一目录的 M.Simple.Extensions 是独立项目，命名空间和 API 不互换。
 
 ## 安装
 
 在调用方项目中安装匹配的 NuGet 版本：
 
 ```powershell
-dotnet add package M.Simple.Expand --version 3.0.0.2
+dotnet add package M.Simple.Expand --version 4.0.0.1
 ```
 
 该命令要求对应包源实际存在此版本；本次未向公共 NuGet 发布。需要使用本地源码构建时，在本目录运行 dotnet build M.Simple.Expand.csproj --configuration Release，包生成于 bin/Release。可将该目录作为本地 NuGet 源。
@@ -46,7 +46,7 @@ dotnet run --project docs/samples/M.Simple.Expand.Samples.csproj --configuration
 
 ## 依赖与适用范围
 
-库引用 Configuration 系列 10.0.3、PinYinConverterCore 1.0.2；综合示例额外引用三个独立服务项目和 DI 容器实现 9.0.2。本项目不是零依赖基础包。
+库仅引用 Configuration 系列 10.0.3；拼音已拆至独立 M.Simple.Pinyin 包，通用包不再包含拼音扩展及相关依赖。综合示例额外引用三个独立服务项目、M.Simple.Pinyin 和 DI 容器实现 9.0.2。本项目不是零依赖基础包。
 
 本手册依据当前源码和可运行示例编写，包含集合排除、范围校验、日期计算、模型转换、资源释放及并发隔离等修复后的约定。各功能页说明实际行为与兼容性变化；真实 SMTP/FTP、跨机器 ID 唯一性、NativeAOT 或裁剪仍未验证。
 

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -8,9 +8,9 @@
 	  <Title>M.Simple.Expand</Title>
 	  <Copyright>Copyright Sunny</Copyright>
 	  <Description>Base class help extension package</Description>
-	  <FileVersion>3.0.0.2</FileVersion>
-	  <PackageVersion>3.0.0.2</PackageVersion>
-      <PackageReleaseNotes>Add System.Text.Json converters LongToStringConverter, NullableLongToStringConverter, SysTextDecimalConverter and SysTextDateFormatConverter. Preserve long precision as JSON strings, support decimal number/string input and nullable date formatting, with invariant culture handling.</PackageReleaseNotes>
+	  <FileVersion>4.0.0.1</FileVersion>
+	  <PackageVersion>4.0.0.1</PackageVersion>
+      <PackageReleaseNotes>Breaking change: remove ToPinYin and ToFirstPinyin extension methods and the PinYinConverterCore dependency. Reference M.Simple.Pinyin directly and use ToPinyin and ToPinyinInitials. Pinyin defaults to lowercase; use PinyinOptions.Uppercase for uppercase output. See migration documentation for pronunciation and input behavior changes.</PackageReleaseNotes>
 	  <Authors>Mr.Sunny</Authors>
 	  <GenerateDocumentationFile>True</GenerateDocumentationFile>
 	  <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -41,7 +41,6 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.3" />
-    <PackageReference Include="PinYinConverterCore" Version="1.0.2" />
   </ItemGroup>
 
 </Project>

@@ -1,5 +1,7 @@
 # M.Helper.Expand
 
+新增 **[M.Simple.Pinyin](M.Simple.Pinyin/README.md)**：`netstandard2.0` 独立离线拼音包，无第三方运行时依赖，支持全拼、首字母、单字多读音、常见词组及自定义词典。[.NET 8 / .NET 10 可运行示例](M.Simple.Pinyin.Sample/README.md)。`M.Simple.Expand` 已移除拼音扩展和旧依赖，调用方直接引用此包；旧 `M.Helper.Expand` 暂未调整。
+
 新增通用权限包：**[M.Simple.Authorization](M.Simple.Authorization/README.md)**（权限计算与数据范围）、[ASP.NET Core 接入](M.Simple.Authorization.AspNetCore/README.md)、[EF Core 数据过滤与可选权限存储](M.Simple.Authorization.EntityFrameworkCore/README.md)。支持页面、按钮、按操作划分的数据权限，以及已有角色系统适配。[完整 Web 示例](M.Simple.Authorization.Sample/README.md)。
 
 新增 **[M.Simple.Container](M.Simple.Container/README.md)**：.NET 8 独立依赖注入容器，一行 Host 接入，支持程序集批量注册、按接口筛选、三种生命周期及同步/异步释放。[Web 示例](M.Simple.Container.Sample/README.md)，性能比较见 `M.Simple.Container.Benchmarks`。
