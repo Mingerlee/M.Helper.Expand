@@ -1,36 +1,34 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="M.Simple 使用文档、API 说明与可运行示例"><title>基础仓储与工作单元 · M.Simple.Expand</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css?v=20261125-nav2"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
-<body data-root=""><a class="skip-link" href="#main-content">跳到正文</a><aside class="sidebar" id="sidebar"><a class="brand" href="index.html"><span class="brand-icon">M.</span><span>M.Simple.Expand<small>Expand 原版手册</small></span></a><div class="nav-scroll"><div class="nav-label">开始</div><a class="nav-item " href="index.html">文档首页</a><a class="nav-item " href="quickstart.html">快速开始</a><a class="nav-item " href="samples.html">运行示例</a><a class="nav-item " href="sample-output.html">示例运行结果</a><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Expand</summary><a class="nav-item " href="guides/strings.html">字符串</a><a class="nav-item " href="guides/chinese.html">中文与拼音</a><a class="nav-item " href="guides/datetime.html">日期与时间</a><a class="nav-item " href="guides/money.html">金额</a><a class="nav-item " href="guides/collections.html">集合与比较器</a><a class="nav-item " href="guides/dictionary.html">字典</a><a class="nav-item " href="guides/enums.html">枚举</a><a class="nav-item " href="guides/datatable.html">DataTable</a><a class="nav-item " href="guides/comparison.html">实体比较与赋值</a><a class="nav-item " href="guides/crypto.html">加解密与摘要</a><a class="nav-item " href="guides/configuration.html">配置读取</a><a class="nav-item " href="guides/identifiers.html">GUID 与编码</a><a class="nav-item " href="guides/validation.html">校验特性</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization</summary><a class="nav-item " href="authorization.html">页面、操作与数据范围权限</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization.AspNetCore</summary><a class="nav-item " href="authorization-aspnetcore.html">Web 鉴权与页面按钮能力</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization.EntityFrameworkCore</summary><a class="nav-item " href="authorization-efcore.html">数据范围 SQL 过滤与权限存储</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Logging</summary><a class="nav-item " href="logging.html">日志与日志工作台</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching</summary><a class="nav-item " href="caching.html">内存缓存与统一缓存接口</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.Redis</summary><a class="nav-item " href="caching-redis.html">Redis 缓存接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.MongoDB</summary><a class="nav-item " href="caching-mongodb.html">MongoDB 缓存接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.Dashboard</summary><a class="nav-item " href="caching-dashboard.html">缓存管理工作台</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Interception</summary><a class="nav-item " href="interception.html">接口 AOP 与前后置钩子</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Email</summary><a class="nav-item " href="email.html">邮件服务接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Ftp</summary><a class="nav-item " href="ftp.html">FTP 文件服务接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.DependencyInjection</summary><a class="nav-item " href="dependency-injection.html">特性注册与属性装配</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.AspNetCore.Response</summary><a class="nav-item " href="response.html">MVC 统一响应</a></details><details class="nav-package-group" open><summary class="nav-label nav-package">M.Simple.EntityFrameworkCore</summary><a class="nav-item active" href="efcore.html" aria-current="page">基础仓储与工作单元</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Helper.Expand</summary><a class="nav-item " href="helper-expand.html">旧综合扩展包</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Container</summary><a class="nav-item " href="container.html">容器接入与程序集扫描</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.AspNetCore.Response.Swagger</summary><a class="nav-item " href="response-swagger.html">统一响应与 Swagger</a></details><div class="nav-label">参考</div><a class="nav-item " href="api.html">API 与源码索引</a><a class="nav-item " href="publishing.html">本地站点发布</a></div><div class="sidebar-footer"><span class="status-dot"></span>.NET 8 · 3.0.0.2</div></aside><div class="nav-backdrop" hidden></div><div class="workspace"><header class="topbar"><div class="topbar-left"><button class="menu-button" type="button" aria-label="切换导航" aria-controls="sidebar" aria-expanded="false">☰</button><span class="breadcrumb">文档<span>/</span>M.Simple.EntityFrameworkCore</span></div><div class="topbar-actions"><button class="search-trigger" type="button"><span>搜索文档与 API</span><kbd>Ctrl K</kbd></button><a href="https://github.com/Mingerlee/M.Helper.Expand" target="_blank" rel="noopener" class="repository-link">原版项目 ↗</a></div></header><div class="content-grid"><main id="main-content" class="document"><div class="document-label">M.Simple.EntityFrameworkCore</div><h1 id="msimpleentityframeworkcore">M.Simple.EntityFrameworkCore</h1>
-<p>.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 <code>1.0.0.6</code>。提供单主键实体仓储、工作单元、条件查询、DTO 分页和 EF 原生条件更新/删除。</p>
+<body data-root=""><a class="skip-link" href="#main-content">跳到正文</a><aside class="sidebar" id="sidebar"><a class="brand" href="index.html"><span class="brand-icon">M.</span><span>M.Simple.Expand<small>Expand 原版手册</small></span></a><div class="nav-scroll"><div class="nav-label">开始</div><a class="nav-item " href="index.html">文档首页</a><a class="nav-item " href="quickstart.html">快速开始</a><a class="nav-item " href="samples.html">运行示例</a><a class="nav-item " href="sample-output.html">示例运行结果</a><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Expand</summary><a class="nav-item " href="guides/strings.html">字符串</a><a class="nav-item " href="guides/chinese.html">中文与拼音</a><a class="nav-item " href="guides/datetime.html">日期与时间</a><a class="nav-item " href="guides/money.html">金额</a><a class="nav-item " href="guides/collections.html">集合与比较器</a><a class="nav-item " href="guides/dictionary.html">字典</a><a class="nav-item " href="guides/enums.html">枚举</a><a class="nav-item " href="guides/datatable.html">DataTable</a><a class="nav-item " href="guides/comparison.html">实体比较与赋值</a><a class="nav-item " href="guides/crypto.html">加解密与摘要</a><a class="nav-item " href="guides/configuration.html">配置读取</a><a class="nav-item " href="guides/identifiers.html">GUID 与编码</a><a class="nav-item " href="guides/validation.html">校验特性</a><a class="nav-item " href="guides/json.html">JSON 序列化</a><a class="nav-item " href="guides/reflection.html">反射扩展</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization</summary><a class="nav-item " href="authorization.html">页面、操作与数据范围权限</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization.AspNetCore</summary><a class="nav-item " href="authorization-aspnetcore.html">Web 鉴权与页面按钮能力</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization.EntityFrameworkCore</summary><a class="nav-item " href="authorization-efcore.html">数据范围 SQL 过滤与权限存储</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Logging</summary><a class="nav-item " href="logging.html">日志与日志工作台</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching</summary><a class="nav-item " href="caching.html">内存缓存与统一缓存接口</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.Redis</summary><a class="nav-item " href="caching-redis.html">Redis 缓存接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.MongoDB</summary><a class="nav-item " href="caching-mongodb.html">MongoDB 缓存接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.Dashboard</summary><a class="nav-item " href="caching-dashboard.html">缓存管理工作台</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Interception</summary><a class="nav-item " href="interception.html">接口 AOP 与前后置钩子</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Email</summary><a class="nav-item " href="email.html">邮件服务接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Ftp</summary><a class="nav-item " href="ftp.html">FTP 文件服务接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.DependencyInjection</summary><a class="nav-item " href="dependency-injection.html">特性注册与属性装配</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.AspNetCore.Response</summary><a class="nav-item " href="response.html">MVC 统一响应</a></details><details class="nav-package-group" open><summary class="nav-label nav-package">M.Simple.EntityFrameworkCore</summary><a class="nav-item active" href="efcore.html" aria-current="page">基础仓储与工作单元</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Container</summary><a class="nav-item " href="container.html">容器接入与程序集扫描</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.AspNetCore.Response.Swagger</summary><a class="nav-item " href="response-swagger.html">统一响应与 Swagger</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Helper.Expand</summary><a class="nav-item " href="helper-expand.html">旧综合扩展包</a></details><div class="nav-label">参考</div><a class="nav-item " href="api.html">API 与源码索引</a><a class="nav-item " href="publishing.html">本地站点发布</a></div><div class="sidebar-footer"><span class="status-dot"></span>.NET 8 · 3.0.0.2</div></aside><div class="nav-backdrop" hidden></div><div class="workspace"><header class="topbar"><div class="topbar-left"><button class="menu-button" type="button" aria-label="切换导航" aria-controls="sidebar" aria-expanded="false">☰</button><span class="breadcrumb">文档<span>/</span>M.Simple.EntityFrameworkCore</span></div><div class="topbar-actions"><button class="search-trigger" type="button"><span>搜索文档与 API</span><kbd>Ctrl K</kbd></button><a href="https://github.com/Mingerlee/M.Helper.Expand" target="_blank" rel="noopener" class="repository-link">原版项目 ↗</a></div></header><div class="content-grid"><main id="main-content" class="document"><div class="document-label">M.Simple.EntityFrameworkCore</div><h1 id="msimpleentityframeworkcore">M.Simple.EntityFrameworkCore</h1>
+<p>.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 <code>1.0.1.1</code>。提供单主键及联合主键实体仓储、工作单元、条件查询、DTO 分页和 EF 原生条件更新/删除。</p>
+<p>1.0.0.7 包含不兼容 API 变更：仅保留单泛型仓储，移除实体基类及接口，工作单元改名为 ISimpleUnitOfWork。升级前请按下方迁移说明调整调用方。</p>
 <h2 id="自定义仓储组合基础仓储">自定义仓储：组合基础仓储</h2>
-<p>SimpleBasicRepository&lt;TEntity&gt; 和 SimpleBasicRepository&lt;TEntity, TKey&gt; 均为 sealed，不开放继承或方法重写。业务仓储注入基础接口复用 CRUD，业务接口只声明业务方法，不继承基础仓储接口：</p>
+<p>SimpleBasicRepository&lt;TEntity&gt; 为 sealed，不开放继承或方法重写。业务仓储注入基础接口复用 CRUD，业务接口只声明业务方法，不继承基础仓储接口：</p>
 <div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">public interface IAcademicApplyRepository
 {
     Task&lt;AcademicApplyEntity?&gt; GetAcademicApplyByIdAsync(int id, CancellationToken token);
 }
 
 public sealed class AcademicApplyRepository(
-    ISimpleBasicRepository&lt;AcademicApplyEntity, int&gt; repository) : IAcademicApplyRepository
+    ISimpleBasicRepository&lt;AcademicApplyEntity&gt; repository) : IAcademicApplyRepository
 {
     public Task&lt;AcademicApplyEntity?&gt; GetAcademicApplyByIdAsync(int id, CancellationToken token)
-        =&gt; repository.GetByKeyAsync(id, cancellationToken: token);
+        =&gt; repository.FindAsync(x =&gt; x.ApplyId == id, cancellationToken: token);
 }</code></pre></div>
-<p>注册 DbContext 和 AddSimpleEfCore 后，注册业务仓储。仅需通用 CRUD 的业务服务可直接注入 ISimpleBasicRepository&lt;TEntity, int&gt; 等基础接口；保存与事务仍通过同一作用域的 ISimpleUnitOfWork 完成。</p>
+<p>注册 DbContext 和 AddSimpleEfCore 后，注册业务仓储。仅需通用 CRUD 的业务服务可直接注入 ISimpleBasicRepository&lt;TEntity&gt; 等基础接口；保存与事务仍通过同一作用域的 ISimpleUnitOfWork 完成。</p>
 <p>通过程序集扫描注册业务仓储时，业务接口不要继承基础仓储接口，否则业务仓储可能被注册为其自身构造函数所需的基础接口，造成循环依赖。已有继承实现需要迁移为上述组合方式；此变更不兼容原有派生类。</p>
-<h2 id="仓储接口1004">仓储接口（1.0.0.4）</h2>
-<p>通用仓储接口由 <code>IRepository&lt;TEntity, TKey&gt;</code> 改名为 <code>ISimpleBasicRepository&lt;TEntity, TKey&gt;</code>，保留主键类型参数和原有方法。升级时需要同步修改使用方的接口引用及自定义实现。</p>
-<p>统一使用通用仓储接口，并显式指定主键类型：</p>
-<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">ISimpleBasicRepository&lt;Category, int&gt; categories; // Category 的映射主键类型为 int
-ISimpleBasicRepository&lt;Product, long&gt; products;  // Product 的映射主键类型为 long
-ISimpleBasicRepository&lt;Label, Guid&gt; labels;    // 其他主键类型继续使用通用接口</code></pre></div>
-<p><code>AddSimpleEfCore</code> 自动注册 <code>ISimpleBasicRepository&lt;&gt;</code> 和 <code>ISimpleBasicRepository&lt;,&gt;</code>，生命周期均为 Scoped；同一作用域的仓储共用 DbContext 和工作单元。两种接口分别提供仓储实例，不保证是同一个对象。</p>
+<h2 id="仓储接口迁移">仓储接口迁移</h2>
+<p>当前源码仅保留 <code>ISimpleBasicRepository&lt;TEntity&gt;</code>，单主键和联合主键使用同一接口。此改动不兼容旧的双泛型接口，升级时请同步迁移：</p>
+<div class="table-scroll"><table><thead><tr><th>旧 API</th><th>当前 API</th></tr></thead><tbody><tr><td>IUnitOfWork</td><td>ISimpleUnitOfWork</td></tr><tr><td>ISimpleBasicRepository&lt;TEntity, TKey&gt;</td><td>ISimpleBasicRepository&lt;TEntity&gt;</td></tr><tr><td>GetByKeyAsync(id)</td><td>FindAsync(x =&gt; x.Id == id)</td></tr><tr><td>RemoveByIdAsync(id)</td><td>FindAsync 查询后 Remove，或使用立即执行的 ExecuteDeleteAsync</td></tr><tr><td>FirstOrDefaultAsync(predicate)</td><td>FindAsync(predicate)</td></tr><tr><td>ListAsync(predicate)</td><td>FindListAsync(predicate)</td></tr></tbody></table></div>
+<p>FindAsync 未找到时返回 null。AddSimpleEfCore 自动注册单泛型仓储和 ISimpleUnitOfWork，生命周期均为 Scoped，同一作用域共用 DbContext。</p>
 <h2 id="联合主键">联合主键</h2>
 <p>不带 TKey 的接口提供通用 CRUD，通过条件表达式定位记录。EF 可使用 HasKey 或 [PrimaryKey] 配置联合主键：</p>
 <div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">modelBuilder.Entity&lt;OrderDetail&gt;()
     .HasKey(x =&gt; new { x.OrderId, x.ProductId });
 
 // 构造函数注入 ISimpleBasicRepository&lt;OrderDetail&gt; repository 和 ISimpleUnitOfWork unitOfWork
-var detail = await repository.FirstOrDefaultAsync(
+var detail = await repository.FindAsync(
     x =&gt; x.OrderId == orderId &amp;&amp; x.ProductId == productId,
     tracking: true, cancellationToken: token);
 
@@ -39,7 +37,7 @@ if (detail is not null)
     repository.Remove(detail);
     await unitOfWork.SaveChangesAsync(token);
 }</code></pre></div>
-<p>通用接口不提供 GetByKeyAsync 或 RemoveByIdAsync。Update、UpdateProperties、Remove 和 RemoveRange 会按全部主键字段匹配已跟踪实体，并使用 EF 的主键值比较器。单主键仍可使用带 TKey 的接口，既有调用方式保持不变。两个实现类均为 sealed，不供业务继承。</p>
+<p>通用接口不提供 GetByKeyAsync 或 RemoveByIdAsync。Update、UpdateProperties、Remove 和 RemoveRange 会按全部主键字段匹配已跟踪实体，并使用 EF 的主键值比较器。单主键同样通过条件查询定位记录。实现类为 sealed，不供业务继承。</p>
 <h2 id="安装与注册">安装与注册</h2>
 <p>安装 M.Simple.EntityFrameworkCore，并按数据库选择 EF 官方或第三方提供程序。数据库连接、服务器版本和重试策略由应用配置。</p>
 <div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">using M.Simple.EntityFrameworkCore;
@@ -49,18 +47,69 @@ using Microsoft.EntityFrameworkCore;
 services.AddDbContext&lt;AppDbContext&gt;(options =&gt; options.UseSqlServer(connectionString));
 services.AddSimpleEfCore&lt;AppDbContext&gt;();</code></pre></div>
 <p>MySQL 同样先使用对应提供程序的 UseMySql 配置 DbContext，再调用 AddSimpleEfCore。仅允许一个默认上下文，仓储和工作单元均为 Scoped。</p>
+<h3 id="完整连接配置示例">完整连接配置示例</h3>
+<p>下面使用 SQL Server；在使用方项目目录安装：</p>
+<div class="code-block"><div class="code-toolbar"><span>powershell</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="powershell">dotnet add package M.Simple.EntityFrameworkCore --version 1.0.1.1
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 8.0.22</code></pre></div>
+<p>appsettings.json：</p>
+<div class="code-block"><div class="code-toolbar"><span>json</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="json">{
+  &quot;ConnectionStrings&quot;: {
+    &quot;Business&quot;: &quot;Server=localhost;Database=MyBusiness;Integrated Security=true;TrustServerCertificate=true&quot;
+  }
+}</code></pre></div>
+<p>Program.cs：</p>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">using M.Simple.EntityFrameworkCore; // 本次新增：仓储与工作单元注册。
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllers();
+// 本次新增：从 ConnectionStrings:Business 读取连接，注册同作用域的上下文与仓储。
+var connection = builder.Configuration.GetConnectionString(&quot;Business&quot;)
+    ?? throw new InvalidOperationException(&quot;缺少 ConnectionStrings:Business&quot;);
+builder.Services.AddSimpleEfCore&lt;AppDbContext&gt;(options =&gt; options.UseSqlServer(connection));
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+
+public sealed class AppDbContext(DbContextOptions&lt;AppDbContext&gt; options) : DbContext(options)
+{
+    public DbSet&lt;Product&gt; Products =&gt; Set&lt;Product&gt;();
+}
+
+public sealed class Product
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = &quot;&quot;;
+    public decimal Price { get; set; }
+    public bool Enabled { get; set; } = true;
+}</code></pre></div>
+<p>数据库表通过应用自身的 EF 迁移创建；服务注册不会自动建库建表。MySQL 项目改装 Pomelo.EntityFrameworkCore.MySql 8.x，将连接串改为 MySQL 格式，注册改为下面的 UseMySql 示例。两种提供程序按实际数据库选择一种。</p>
+<h3 id="合并注册与可选-sql-日志1008">合并注册与可选 SQL 日志（1.0.0.8）</h3>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">builder.Services.AddSimpleEfCore&lt;DbServer&gt;(
+    options =&gt; options.UseMySql(mysqlConnection,
+        new MySqlServerVersion(new Version(8, 0, 46))),
+    sqlLogging =&gt;
+    {
+        sqlLogging.SlowCommandThreshold = TimeSpan.FromSeconds(1);
+        sqlLogging.LogParameterValues = false;
+    });</code></pre></div>
+<p>一次注册 DbContext、仓储、ISimpleUnitOfWork，并为该上下文挂载 SQL 拦截器。省略第二个回调时不启用 SQL 日志；传入 <code>sqlLogging =&gt; { }</code> 使用默认日志配置。原来的无参注册仍支持已单独注册 DbContext 的场景。</p>
+<p>日志使用 <code>ILogger&lt;SimpleSqlLoggingInterceptor&gt;</code>，普通成功和取消为 Information，慢命令为 Warning，失败为 Error。应用的日志级别过滤仍然生效：例如 M.Simple.Logging 的 MinimumLevel 为 Error 时不会保存正常查询日志。记录 SQL、参数名称/类型/大小、命令 ID、TraceId、上下文类型、数据库名称和命令耗时。Reader 耗时不包含读取及映射全部结果的时间；重试时每次命令尝试分别记录。InsertInBatchesAsync 直接执行 DbCommand，不进入该拦截器。</p>
+<p>默认不记录参数值；开启 LogParameterValues 必须提供 ParameterValueFormatter 脱敏函数。默认 SQL 最多 16000 字符、参数 JSON 最多 8000 字符，可配置 MaxSqlLength / MaxParametersLength。日志或格式化异常不会改变数据库执行结果。SQL 中直接写入的字面量不会自动脱敏，业务应使用参数化查询。</p>
+<p>如需手动挂载，可使用 AddSimpleEfSqlLogging 注册服务，再通过 options.AddInterceptors 添加 SimpleSqlLoggingInterceptor；不要对同一个上下文重复挂载。若 EF 自带 Microsoft.EntityFrameworkCore.Database.Command 分类也已输出，可能出现重复日志，可按分类过滤。日志数据库不要使用同一个被拦截的上下文同步写入，以免递归。</p>
 <h2 id="基础-crud">基础 CRUD</h2>
-<p>通过构造函数注入 <code>ISimpleBasicRepository&lt;Product, long&gt;</code> 与 <code>ISimpleUnitOfWork</code>：</p>
+<p>通过构造函数注入 <code>ISimpleBasicRepository&lt;Product&gt;</code> 与 <code>ISimpleUnitOfWork</code>：</p>
 <div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">var product = new Product { Name = &quot;示例商品&quot;, Price = 10 };
 products.Add(product);
 await unitOfWork.SaveChangesAsync(token); // 此时写入数据库并回填普通新增的主键
 
-var item = await products.GetByKeyAsync(product.Id); // 默认不跟踪，未找到返回 null
+var item = await products.FindAsync(p =&gt; p.Id == product.Id); // 默认不跟踪，未找到返回 null
 var exists = await products.AnyAsync(p =&gt; p.Name == &quot;示例商品&quot;, token);
 var count = await products.CountAsync(cancellationToken: token);
-var list = await products.ListAsync(p =&gt; p.Price &gt; 0, token);
+var list = await products.FindListAsync(p =&gt; p.Price &gt; 0, token);
 
-var tracked = await products.GetByKeyAsync(product.Id, tracking: true,
+var tracked = await products.FindAsync(p =&gt; p.Id == product.Id, tracking: true,
     cancellationToken: token);
 if (tracked is not null)
 {
@@ -72,10 +121,18 @@ if (tracked is not null)
 products.UpdateProperties(new Product { Id = product.Id, Price = 30 }, p =&gt; p.Price);
 await unitOfWork.SaveChangesAsync(token);
 
-var found = await products.RemoveByIdAsync(product.Id, token); // 查不到返回 false
-if (found) await unitOfWork.SaveChangesAsync(token);</code></pre></div>
-<p><code>AddRange</code> / <code>RemoveRange</code> 用于多个实体，仍通过 EF 跟踪和保存，并非原生批量 SQL。<code>Remove</code>、<code>RemoveRange</code> 和 <code>RemoveByIdAsync</code> 均为物理删除。多仓储修改通过同一个 <code>ISimpleUnitOfWork</code> 一次保存。</p>
-<p>实体无需实现 IEntity&lt;TKey&gt;。仓储从 EF 模型读取主键，支持 [Key] 标注或 Fluent API 的 HasKey 配置；属性名和数据库列名可以自行定义。Entity&lt;TKey&gt; 仍可作为默认提供 Id 的可选基类。</p>
+var toRemove = await products.FindAsync(p =&gt; p.Id == product.Id,
+    tracking: true, cancellationToken: token);
+if (toRemove is not null)
+{
+    products.Remove(toRemove);
+    await unitOfWork.SaveChangesAsync(token);
+}</code></pre></div>
+<p><code>AddRange</code> / <code>RemoveRange</code> 用于多个实体，仍通过 EF 跟踪和保存，并非原生批量 SQL。<code>Remove</code> 和 <code>RemoveRange</code> 均为物理删除。多仓储修改通过同一个 <code>ISimpleUnitOfWork</code> 一次保存。</p>
+<p>新增操作也提供 <code>AddAsync(entity, token)</code>、<code>AddRangeAsync(entities, token)</code>，支持需要异步访问数据库的值生成器。它们仍只添加跟踪状态，不立即保存，必须调用 <code>SaveChangesAsync(token)</code> 才会插入数据。普通自增主键通常使用同步 <code>Add</code> 即可。<code>Update</code>、<code>UpdateRange</code>、<code>UpdateProperties</code>、<code>Remove</code>、<code>RemoveRange</code> 只修改内存跟踪状态，保留同步 API；数据库写入由异步保存完成，不使用 <code>Task.Run</code> 包装。</p>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">await products.AddAsync(product, token);
+await unitOfWork.SaveChangesAsync(token);</code></pre></div>
+<p>已移除 IEntity&lt;TKey&gt; 接口和 Entity&lt;TKey&gt; 基类，实体自行声明主键属性，无需继承或实现公共实体类型。仓储从 EF 模型读取主键，支持 [Key] 标注或 Fluent API 的 HasKey 配置；属性名和数据库列名可以自行定义。名为 Id 的属性可由 EF 按约定识别为主键。原先继承 Entity&lt;TKey&gt; 的实体需要移除继承并自行声明主键属性；直接实现 IEntity&lt;TKey&gt; 或使用其泛型约束的调用方需要同步移除引用。</p>
 <div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">public class AcademicApplyEntity
 {
     [System.ComponentModel.DataAnnotations.Key]
@@ -87,9 +144,9 @@ if (found) await unitOfWork.SaveChangesAsync(token);</code></pre></div>
 
 // 或通过 Fluent API 配置：
 // modelBuilder.Entity&lt;AcademicApplyEntity&gt;().HasKey(x =&gt; x.ApplyId);
-ISimpleBasicRepository&lt;AcademicApplyEntity, int&gt; repository;
-var entity = await repository.GetByKeyAsync(id, cancellationToken: token);</code></pre></div>
-<p>通用仓储 ISimpleBasicRepository&lt;TEntity&gt; 支持单主键和联合主键，创建时要求实体已映射且具有主键。带 TKey 的仓储额外校验只有一个主键，且主键 CLR 类型与 TKey 完全一致；无主键实体不受支持。查询默认不跟踪，遵守全局查询过滤器。更新和删除通过映射主键匹配已跟踪实体，并排除临时主键。字符串、Guid、整数主键的生成规则由 EF 模型决定。</p>
+ISimpleBasicRepository&lt;AcademicApplyEntity&gt; repository;
+var entity = await repository.FindAsync(x =&gt; x.ApplyId == id, cancellationToken: token);</code></pre></div>
+<p>通用仓储 ISimpleBasicRepository&lt;TEntity&gt; 支持单主键和联合主键，创建时要求实体已映射且具有主键。无主键实体不受支持。查询默认不跟踪，遵守全局查询过滤器。更新和删除通过映射主键匹配已跟踪实体，并排除临时主键。字符串、Guid、整数主键的生成规则由 EF 模型决定。</p>
 <p><code>UpdateProperties</code> 会复用同主键的已跟踪实体，并仅复制指定字段。上下文中其他已有修改仍会随保存提交，不会被清除。对带并发令牌的实体，优先查询跟踪实体后修改，以保留正确的原始令牌；扩展包不隐藏并发冲突或数据库异常。</p>
 <h2 id="工作单元事务">工作单元事务</h2>
 <p>新增 BeginTransactionAsync、CommitTransactionAsync、RollbackTransactionAsync、SaveChangesAndCommitAsync，适用于 SQL Server / MySQL 关系型上下文。从 1.0.0.2 起提供这些 API。</p>
@@ -135,6 +192,47 @@ catch (Exception original)
     .ToPageAsync(pageNumber: 1, pageSize: 20, cancellationToken: token);</code></pre></div>
 <p>返回 <code>Items</code>、<code>TotalCount</code>、<code>PageNumber</code>、<code>PageSize</code>、<code>TotalPages</code>。页码从 1 开始，默认每页 20 条，最大 200 条，非法参数抛错。可给 <code>ToPageAsync</code> 传入 <code>options: new SimpleEfCoreOptions { MaxPageSize = 500 }</code>；这是单次调用选项，不是隐式的 DI 全局设置。</p>
 <p>调用方必须显式排序，并包含唯一键作为同值排序的次序。总数和数据顺序执行两次查询，遇到并发写入时不保证快照一致，需要时自行配置事务隔离级别。关联、分组等查询继续使用原生 LINQ；<code>Query(true)</code> 开启跟踪。</p>
+<h2 id="范围筛选or-条件和分批读取">范围筛选、OR 条件和分批读取</h2>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">decimal? minPrice = 10m;
+decimal? maxPrice = null;
+var query = products.Query()
+    .WhereBetween(p =&gt; p.Price, minPrice, maxPrice)
+    .WhereAny(p =&gt; p.Name.Contains(keyword), p =&gt; p.Name.StartsWith(prefix));
+
+await foreach (var batch in query.ToBatchesAsync(p =&gt; p.Id,
+    batchSize: 1000, cancellationToken: token))
+{
+    // 逐批处理或导出；不要将全部批次累积到内存中。
+    foreach (var product in batch) Console.WriteLine(product.Name);
+}</code></pre></div>
+<ul><li><code>WhereBetween</code> 使用包含端点的范围条件，支持数值、日期等具有比较运算符的非空值类型属性。上下限可为空，只添加有值的一端；都为空时保持原查询，上限小于下限时不匹配数据。筛选表达式仍需数据库提供程序支持 SQL 翻译。</li><li><code>WhereAny</code> 将多个表达式用 OR 连接，再与原查询条件按 AND 组合。零个表达式时保持原查询，null 数组或 null 元素会抛异常；不会通过编译委托在内存中筛选。</li><li><code>ToBatchesAsync</code> 返回 <code>IAsyncEnumerable&lt;IReadOnlyList&lt;T&gt;&gt;</code>，枚举时才执行查询。默认每批 1000 条，批大小必须大于零，不查询总数；末批不足时结束，恰好整批时需再查询一次确认结束。</li><li>分批读取按指定键升序执行 <code>key &gt; 上批最后键</code>，替换原有排序，不使用不断增大的 Skip。键必须是直接属性、唯一、非空且读取期间稳定，适合自增 int/long；不支持字符串、Guid、枚举或联合键。日期键必须自行保证唯一。</li><li>输入应为未应用 Skip/Take 的实体查询。每批使用 AsNoTracking，仍遵守查询条件和全局过滤器；处理期间可删除已读记录，但不要修改未读记录的排序键。批次间不保证快照一致，并发新增或修改可能影响结果，需要固定范围时先增加上限筛选，或自行配置事务隔离级别。</li><li>支持 cancellationToken 和 WithCancellation；同一 DbContext 上按顺序读取和处理，不要并行执行数据库操作。</li></ul>
+<h2 id="批量插入与原生-bulkcopy">批量插入与原生 BulkCopy</h2>
+<p><code>DbContext.InsertInBatchesAsync</code> 支持 Pomelo MySQL 和 Microsoft SQL Server，通过运行时适配使用现有提供程序的 BulkCopy，不新增数据库驱动依赖；应用仍需安装对应的 EF 提供程序。SQLite、Oracle 等提供程序目前会明确拒绝。</p>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">int inserted = await dbContext.InsertInBatchesAsync(entities,
+    new BatchInsertOptions
+    {
+        Mode = BatchInsertMode.Auto, // 优先原生 BulkCopy，不满足条件时使用参数化 SQL
+        BatchSize = 1000,           // 没有外部事务时，每批独立提交
+        MaxRowsPerStatement = null  // MySQL 默认 1000 行；SQL Server 默认 20 行
+    }, cancellationToken: token);</code></pre></div>
+<p>立即执行原生 BulkCopy 或参数化多行 INSERT，不需要 SaveChangesAsync，不回填自增 ID 或其他数据库生成值，不添加、分离或修改实体的跟踪状态。不要将同一批实体同时 Add 到上下文，否则后续保存会重复插入。</p>
+<p>参数化 SQL 模式下，每条语句会按字段数量进一步限制参数数目（MySQL 60000，SQL Server 2090），且最多 1000 行。大文本、二进制数据仍可能超出 MySQL max_allowed_packet，应减小 MaxRowsPerStatement；目前不按字节大小自动拆分。批次输入只枚举一次，内存中保留当前批次，不接受 null 元素。</p>
+<p><code>Mode</code> 有三种选择：<code>Auto</code> 默认优先使用 MySqlBulkCopy / SqlBulkCopy，不可用时回退参数化 SQL；<code>ParameterizedSql</code> 强制参数化 SQL；<code>NativeBulkCopy</code> 要求原生能力，不满足时抛异常。MySQL 原生模式需要连接串 <code>AllowLoadLocalInfile=true</code> 和服务端 <code>local_infile=ON</code>，否则 Auto 回退。<code>MaxRowsPerStatement</code> 仅限制参数化语句；<code>BatchSize</code> 同时限制两种模式的批次大小。两种模式均不回填自增 ID。</p>
+<p>从 EF 元数据读取表、列和类型转换，排除 ValueGenerated 非 Never 或禁止保存的字段，包括自增、计算及配置为数据库生成默认值的字段。这些字段即使实体有值也不会写入。仅支持有主键的简单单表映射，拒绝继承、Owned、Complex、实体拆表、表共享及需插入的影子/字段属性；关联实体不会自动插入。</p>
+<p>存在 DbContext.CurrentTransaction 时复用它，不提交或回滚调用方事务。否则每个 BatchSize 批次自行开启事务，批内多条语句全部成功才提交，失败时由事务释放回滚；之前已提交的批次保留。调用方事务内发生异常或取消后，调用方必须回滚，不能继续提交部分成功的语句。若需整个导入原子提交：</p>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">await unitOfWork.BeginTransactionAsync(token); // ISimpleUnitOfWork，与 dbContext 同一作用域
+try
+{
+    await dbContext.InsertInBatchesAsync(entities, cancellationToken: token);
+    await unitOfWork.CommitTransactionAsync(token); // 无需 SaveChanges
+}
+catch (Exception original)
+{
+    try { await unitOfWork.RollbackTransactionAsync(CancellationToken.None); }
+    catch (Exception rollback) { original.Data[&quot;RollbackException&quot;] = rollback; }
+    throw;
+}</code></pre></div>
+<p>此方法直接执行 DbCommand，不经过 SaveChanges/EF 命令拦截器、审计或全局查询过滤器；不自动重试，拒绝启用了自动重试策略或环境事务的上下文。超时沿用 EF CommandTimeout（未配置时 30 秒），支持取消；连接原本关闭时由方法打开并关闭，原本打开时保持打开。同一个 DbContext 上不能并行执行。</p>
 <h2 id="条件更新与删除">条件更新与删除</h2>
 <div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">int updated = await products.ExecuteUpdateAsync(p =&gt; p.Price &lt; 0,
     setters =&gt; setters.SetProperty(p =&gt; p.Price, 0m), token);
@@ -145,4 +243,4 @@ int deleted = await products.ExecuteDeleteAsync(p =&gt; !p.Enabled, token);</cod
 <p>目标框架为 .NET 8，EF Core 8.0.22。运行测试与内存 SQLite 示例：</p>
 <div class="code-block"><div class="code-toolbar"><span>powershell</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="powershell">dotnet test M.Simple.EntityFrameworkCore.Test/M.Simple.EntityFrameworkCore.Test.csproj
 dotnet run --project M.Simple.EntityFrameworkCore.Sample/M.Simple.EntityFrameworkCore.Sample.csproj</code></pre></div>
-<p>本仓库已移除 MySQL / SQL Server 适配包、注册快捷方法及原生批量写入功能。此前使用适配包的项目需改为直接引用核心包及数据库提供程序，并自行配置 DbContext。已发布的旧包不受本地源码删除影响。</p><footer class="page-footer">M.Simple <span>原版扩展与服务使用手册</span><a href="index.html">返回首页 ↑</a></footer></main><aside class="sidebar" id="sidebar"><a class="brand" href="index.html"><span class="brand-icon">M.</span><span>M.Simple.Expand<small>Expand 原版手册</small></span></a><div class="nav-scroll"><div class="nav-label">开始</div><a class="nav-item " href="index.html">文档首页</a><a class="nav-item " href="quickstart.html">快速开始</a><a class="nav-item " href="samples.html">运行示例</a><a class="nav-item " href="sample-output.html">示例运行结果</a><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Expand</summary><a class="nav-item " href="guides/strings.html">字符串</a><a class="nav-item " href="guides/chinese.html">中文与拼音</a><a class="nav-item " href="guides/datetime.html">日期与时间</a><a class="nav-item " href="guides/money.html">金额</a><a class="nav-item " href="guides/collections.html">集合与比较器</a><a class="nav-item " href="guides/dictionary.html">字典</a><a class="nav-item " href="guides/enums.html">枚举</a><a class="nav-item " href="guides/datatable.html">DataTable</a><a class="nav-item " href="guides/comparison.html">实体比较与赋值</a><a class="nav-item " href="guides/crypto.html">加解密与摘要</a><a class="nav-item " href="guides/configuration.html">配置读取</a><a class="nav-item " href="guides/identifiers.html">GUID 与编码</a><a class="nav-item " href="guides/validation.html">校验特性</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization</summary><a class="nav-item " href="authorization.html">页面、操作与数据范围权限</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization.AspNetCore</summary><a class="nav-item " href="authorization-aspnetcore.html">Web 鉴权与页面按钮能力</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization.EntityFrameworkCore</summary><a class="nav-item " href="authorization-efcore.html">数据范围 SQL 过滤与权限存储</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Logging</summary><a class="nav-item " href="logging.html">日志与日志工作台</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching</summary><a class="nav-item " href="caching.html">内存缓存与统一缓存接口</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.Redis</summary><a class="nav-item " href="caching-redis.html">Redis 缓存接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.MongoDB</summary><a class="nav-item " href="caching-mongodb.html">MongoDB 缓存接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.Dashboard</summary><a class="nav-item " href="caching-dashboard.html">缓存管理工作台</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Interception</summary><a class="nav-item " href="interception.html">接口 AOP 与前后置钩子</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Email</summary><a class="nav-item " href="email.html">邮件服务接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Ftp</summary><a class="nav-item " href="ftp.html">FTP 文件服务接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.DependencyInjection</summary><a class="nav-item " href="dependency-injection.html">特性注册与属性装配</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.AspNetCore.Response</summary><a class="nav-item " href="response.html">MVC 统一响应</a></details><details class="nav-package-group" open><summary class="nav-label nav-package">M.Simple.EntityFrameworkCore</summary><a class="nav-item active" href="efcore.html" aria-current="page">基础仓储与工作单元</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Helper.Expand</summary><a class="nav-item " href="helper-expand.html">旧综合扩展包</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Container</summary><a class="nav-item " href="container.html">容器接入与程序集扫描</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.AspNetCore.Response.Swagger</summary><a class="nav-item " href="response-swagger.html">统一响应与 Swagger</a></details><div class="nav-label">参考</div><a class="nav-item " href="api.html">API 与源码索引</a><a class="nav-item " href="publishing.html">本地站点发布</a></div><div class="sidebar-footer"><span class="status-dot"></span>.NET 8 · 3.0.0.2</div></aside></div></div><dialog class="search-dialog"><div class="search-dialog-header"><label class="sr-only" for="search-input">搜索文档</label><input id="search-input" placeholder="搜索方法名、包名或关键字…" autocomplete="off"><button class="close-search" type="button" aria-label="关闭搜索">Esc</button></div><div class="search-results" aria-live="polite"></div><div class="search-hint">输入关键字搜索全部文档 · 按 Esc 关闭</div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>
+<p>本仓库不再维护独立 MySQL / SQL Server 适配包及其注册快捷方法。直接引用核心包和数据库提供程序，并自行配置 DbContext；原生批量写入由核心包 InsertInBatchesAsync 提供。</p><footer class="page-footer">M.Simple <span>原版扩展与服务使用手册</span><a href="index.html">返回首页 ↑</a></footer></main><aside class="page-toc"><div>本页内容</div><a class="toc-level-2" href="#自定义仓储组合基础仓储">自定义仓储：组合基础仓储</a><a class="toc-level-2" href="#仓储接口迁移">仓储接口迁移</a><a class="toc-level-2" href="#联合主键">联合主键</a><a class="toc-level-2" href="#安装与注册">安装与注册</a><a class="toc-level-3" href="#完整连接配置示例">完整连接配置示例</a><a class="toc-level-3" href="#合并注册与可选-sql-日志1008">合并注册与可选 SQL 日志（1.0.0.8）</a><a class="toc-level-2" href="#基础-crud">基础 CRUD</a><a class="toc-level-2" href="#工作单元事务">工作单元事务</a><a class="toc-level-2" href="#查询与分页">查询与分页</a><a class="toc-level-2" href="#范围筛选or-条件和分批读取">范围筛选、OR 条件和分批读取</a><a class="toc-level-2" href="#批量插入与原生-bulkcopy">批量插入与原生 BulkCopy</a><a class="toc-level-2" href="#条件更新与删除">条件更新与删除</a><a class="toc-level-2" href="#版本与验证">版本与验证</a></aside></div></div><dialog class="search-dialog"><div class="search-dialog-header"><label class="sr-only" for="search-input">搜索文档</label><input id="search-input" placeholder="搜索方法名、包名或关键字…" autocomplete="off"><button class="close-search" type="button" aria-label="关闭搜索">Esc</button></div><div class="search-results" aria-live="polite"></div><div class="search-hint">输入关键字搜索全部文档 · 按 Esc 关闭</div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

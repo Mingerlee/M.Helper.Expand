@@ -103,5 +103,19 @@
     "校验特性",
     "手机号、邮箱与 DataAnnotations",
     "Validation"
+  ],
+  [
+    "json",
+    "JSON",
+    "JSON 序列化",
+    "大整数精度、金额和可空日期转换",
+    "Json"
+  ],
+  [
+    "reflection",
+    "Reflection",
+    "反射扩展",
+    "成员查找、属性访问、类型与程序集扫描",
+    "Reflection"
   ]
 ]

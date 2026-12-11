@@ -25,6 +25,7 @@ dotnet run --project docs/samples/M.Simple.Expand.Samples.csproj --configuration
 | comparison | [Comparison.cs.txt](Comparison.cs.txt) | 实体比较与赋值 |
 | crypto | [Crypto.cs.txt](Crypto.cs.txt) | 加解密与摘要 |
 | configuration | [Configuration.cs.txt](Configuration.cs.txt) | 配置读取 |
+| json | [Json.cs.txt](Json.cs.txt) | 大整数、金额与日期 JSON 转换 |
 | di | [DependencyInjection.cs.txt](DependencyInjection.cs.txt) | 依赖注入与属性装配 |
 | services | [Services.cs.txt](Services.cs.txt) | 邮件与 FTP |
 | identifiers | [Identifiers.cs.txt](Identifiers.cs.txt) | GUID 与编码 |

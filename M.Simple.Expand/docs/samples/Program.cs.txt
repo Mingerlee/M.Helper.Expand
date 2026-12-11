@@ -19,6 +19,7 @@ var scenes = new Dictionary<string, Action>
     ["comparison"] = Demo.Comparison,
     ["crypto"] = Demo.Crypto,
     ["configuration"] = Demo.Configuration,
+    ["json"] = Demo.Json,
     ["di"] = Demo.DependencyInjection,
     ["services"] = Demo.Services,
     ["identifiers"] = Demo.Identifiers,

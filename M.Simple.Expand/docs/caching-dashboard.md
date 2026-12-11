@@ -2,14 +2,14 @@
 
 为内存、Redis、MongoDB 提供嵌入式缓存管理页面。宿主需已有认证方案和 CacheAdmin 策略；页面、样式及管理 API 均受授权约束。默认管理当前非空 KeyPrefix，浏览器访问 /cache/。
 
-当前项目版本 `1.0.0.3`，目标框架 .NET 8。
+当前项目版本 `1.0.0.4`，目标框架 .NET 8。
 
 ## 安装包
 
 在使用方项目目录执行，或通过 --project 指定项目：
 
 ```powershell
-dotnet add package M.Simple.Caching.Dashboard --version 1.0.0.3
+dotnet add package M.Simple.Caching.Dashboard --version 1.0.0.4
 ```
 
 包源需包含该版本。安装包不会自动执行注册；保留项目原有配置，无需添加示例接口。
@@ -40,7 +40,7 @@ app.Run();
 
 ## 使用说明
 
-使用当前配套版本：核心 1.0.0.5、Redis 1.0.0.6、MongoDB 1.0.0.5、Dashboard 1.0.0.3。只选择一个后端。ReadOnly=false 才启用修改操作，删除需经过服务端防伪校验。
+使用当前配套版本：核心 1.0.0.5、Redis 1.0.0.6、MongoDB 1.0.0.5、Dashboard 1.0.0.4。只选择一个后端。ReadOnly=false 才启用修改操作，删除需经过服务端防伪校验。
 
 ## 第一版功能与范围
 
@@ -106,7 +106,7 @@ builder.Services.AddSimpleCacheManagement(options =>
 });
 ```
 
-配置在注册及创建管理实例时取快照，运行时修改配置数组不会扩大管理范围。此功能要求核心包 1.0.0.5 和 Dashboard 1.0.0.3；Redis/MongoDB 使用上方列出的配套版本。旧包不包含这些配置项。
+配置在注册及创建管理实例时取快照，运行时修改配置数组不会扩大管理范围。此功能要求核心包 1.0.0.5 和 Dashboard 1.0.0.4；Redis/MongoDB 使用上方列出的配套版本。旧包不包含这些配置项。
 
 内存只管理当前实例。Redis 使用原生 SCAN（COUNT 是服务端提示值）遍历已连接主节点，优先使用 UNLINK 删除，Redis 3.2 不支持该命令时使用 DEL；MongoDB 按 BSON _id 顺序进行游标分页，支持混合类型的 _id；仍排除本包逻辑过期缓存，普通文档不解释其业务过期字段。列表不传输值；Redis String 显示字节数，集合类型显示项数；MongoDB 普通文档显示 BSON 字节大小，本包条目显示 payload 字节数。
 
@@ -140,7 +140,7 @@ Dashboard 自身不会重复写另一套持久日志。最近操作 API 为当�
 
 ## 接入注意事项
 
-使用当前配套版本：核心 1.0.0.5、Redis 1.0.0.6、MongoDB 1.0.0.5、Dashboard 1.0.0.3。只选择一个后端。ReadOnly=false 才启用修改操作，删除需经过服务端防伪校验。
+使用当前配套版本：核心 1.0.0.5、Redis 1.0.0.6、MongoDB 1.0.0.5、Dashboard 1.0.0.4。只选择一个后端。ReadOnly=false 才启用修改操作，删除需经过服务端防伪校验。
 
 ## 工作台实际使用流程
 

@@ -3,19 +3,19 @@
     "name": "M.Simple.Authorization",
     "slug": "authorization",
     "title": "页面、操作与数据范围权限",
-    "version": "1.0.0"
+    "version": "1.0.0.1"
   },
   {
     "name": "M.Simple.Authorization.AspNetCore",
     "slug": "authorization-aspnetcore",
     "title": "Web 鉴权与页面按钮能力",
-    "version": "1.0.0"
+    "version": "1.0.0.1"
   },
   {
     "name": "M.Simple.Authorization.EntityFrameworkCore",
     "slug": "authorization-efcore",
     "title": "数据范围 SQL 过滤与权限存储",
-    "version": "1.0.0"
+    "version": "1.0.0.1"
   },
   {
     "name": "M.Simple.Logging",
@@ -45,7 +45,7 @@
     "name": "M.Simple.Caching.Dashboard",
     "slug": "caching-dashboard",
     "title": "缓存管理工作台",
-    "version": "1.0.0.3"
+    "version": "1.0.0.4"
   },
   {
     "name": "M.Simple.Services.Interception",
@@ -81,7 +81,19 @@
     "name": "M.Simple.EntityFrameworkCore",
     "slug": "efcore",
     "title": "基础仓储与工作单元",
-    "version": "1.0.0.5"
+    "version": "1.0.1.1"
+  },
+  {
+    "name": "M.Simple.Container",
+    "slug": "container",
+    "title": "容器接入与程序集扫描",
+    "version": "1.0.0.8"
+  },
+  {
+    "name": "M.Simple.AspNetCore.Response.Swagger",
+    "slug": "response-swagger",
+    "title": "统一响应与 Swagger",
+    "version": "1.0.0.1"
   },
   {
     "name": "M.Helper.Expand",

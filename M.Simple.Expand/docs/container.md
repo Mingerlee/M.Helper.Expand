@@ -1,6 +1,6 @@
 # M.Simple.Container 接入与使用
 
-`M.Simple.Container` 是面向 .NET 8 的依赖注入容器，沿用 `IServiceCollection` 注册和构造函数注入，提供 Host 接入、程序集批量扫描及按指定接口注入代理。本文使用版本 `1.0.0.4`，与 Interception 包互不依赖。
+`M.Simple.Container` 是面向 .NET 8 的依赖注入容器，沿用 `IServiceCollection` 注册和构造函数注入，提供 Host 接入、程序集批量扫描及按指定接口注入代理。本文使用版本 `1.0.0.8`，与 Interception 包互不依赖。
 
 `1.0.0.3` 新增无参数 `InterceptedScoped()`、`InterceptedTransient()`、`InterceptedSingleton()`。`1.0.0.4` 将 `AddInterceptedAssemblyServices` 扫描入口迁入 Container。下面的普通注册及自定义工厂入口同时兼容 1.0.0.2。
 
@@ -9,7 +9,7 @@
 在 Web API 项目目录执行，或通过 `--project` 指定项目：
 
 ```powershell
-dotnet add package M.Simple.Container --version 1.0.0.4
+dotnet add package M.Simple.Container --version 1.0.0.8
 ```
 
 ## Program.cs 配置
@@ -256,3 +256,44 @@ decimal total = checkout.GetTotal();
 ```
 
 app 为已构建的应用，解析扩展需要 Microsoft.Extensions.DependencyInjection。Web 请求内优先构造函数注入，不要从根容器直接获取 Scoped 服务。
+
+## 手动解析：兼容 Autofac 调用风格
+
+在 `builder.Build()` 后绑定根容器，应用停止时解除绑定：
+
+```csharp
+SimpleContainerTool.SetContainer(app.Services);
+```
+
+`SetContainer` 会自动在应用停止时解除绑定。非 Host 环境可使用 `Initialize(serviceProvider)`，并在容器释放前调用 `Reset(serviceProvider)`。
+
+然后可以手动创建独立作用域：
+
+```csharp
+using var scope = SimpleContainerTool.BeginLifetimeScope();
+var service = scope.Resolve<IUserService>();
+```
+
+这套入口不依赖 Autofac 包。同一进程只能绑定一个应用容器；它创建的作用域独立于当前 Web 请求。Scoped 服务必须在作用域释放前使用，不能保存到外部继续使用。含仅支持异步释放的服务时使用 `await using`。`Reset` 只解除绑定，不释放应用拥有的容器。
+
+### 从当前请求作用域解析
+
+需要在普通类中手动解析当前请求的服务时，注册 `IHttpContextAccessor`，并在绑定容器时提供取得当前作用域的回调：
+
+```csharp
+builder.Services.AddHttpContextAccessor();
+
+var app = builder.Build();
+var accessor = app.Services.GetRequiredService<IHttpContextAccessor>();
+SimpleContainerTool.SetContainer(app.Services, () => accessor.HttpContext?.RequestServices);
+```
+
+在请求创建的仓储等 Scoped 类中使用：
+
+```csharp
+_basicRepository = SimpleContainerTool.Resolve<ISimpleBasicRepository<TEntity>>();
+```
+
+该调用与构造函数注入使用同一个请求作用域，因此同一注册的 Scoped `DbContext` 和工作单元共享实例，由请求结束时统一释放。不要自行释放解析出的对象，也不要将它们保存在 Singleton 或静态字段中。它不会创建新作用域；未绑定回调、回调返回根容器或没有当前请求时会抛出明确异常。后台任务仍使用 `BeginLifetimeScope()`，并在其作用域内完成所有操作。
+
+回调必须在每次调用时取得当前作用域，不要捕获某次请求的 `RequestServices`。容器包通过回调接入，保留对控制台项目的支持；ASP.NET Core 应用负责提供 `IHttpContextAccessor`。独立容器可使用 `Initialize(root, currentScopeProvider)`，同一根容器绑定后如需更换回调，先调用 `Reset(root)`。

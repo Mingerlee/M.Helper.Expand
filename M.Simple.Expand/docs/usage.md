@@ -1,13 +1,13 @@
 # M.Simple.Expand 使用手册
 
-本手册针对 D:/oym/M.Helper.Expand/M.Simple.Expand 当前原版源码，包版本 3.0.0-preview.1，目标框架 .NET 8。它与另一目录的 M.Simple.Extensions 是独立项目，命名空间和 API 不互换。
+本手册针对 D:/oym/M.Helper.Expand/M.Simple.Expand 当前原版源码，包版本 3.0.0.2，目标框架 .NET 8。它与另一目录的 M.Simple.Extensions 是独立项目，命名空间和 API 不互换。
 
 ## 安装
 
 在调用方项目中安装匹配的 NuGet 版本：
 
 ```powershell
-dotnet add package M.Simple.Expand --version 3.0.0-preview.1
+dotnet add package M.Simple.Expand --version 3.0.0.2
 ```
 
 该命令要求对应包源实际存在此版本；本次未向公共 NuGet 发布。需要使用本地源码构建时，在本目录运行 dotnet build M.Simple.Expand.csproj --configuration Release，包生成于 bin/Release。可将该目录作为本地 NuGet 源。
@@ -30,6 +30,7 @@ dotnet add package M.Simple.Expand --version 3.0.0-preview.1
 | [反射扩展（新增源码 API）](usage/reflection.md) | 成员查找、属性访问、特性、类型与程序集扫描 | 反射回归测试 |
 | [加解密与摘要](usage/crypto.md) | AES、RSA 加解密及签名 | crypto |
 | [配置读取](usage/configuration.md) | 配置基准路径与 AppSetting | configuration |
+| [JSON 序列化](usage/json.md) | 大整数、金额与可空日期转换 | json |
 | [依赖注入与属性装配](usage/di.md) | AppService 扫描和 Autowired | di |
 | [邮件与 FTP](usage/services.md) | 配置、服务注册与实际调用入口 | services |
 | [GUID 与编码](usage/identifiers.md) | GUID 格式、雪花 ID 与短码 | identifiers |
@@ -41,7 +42,7 @@ dotnet add package M.Simple.Expand --version 3.0.0-preview.1
 dotnet run --project docs/samples/M.Simple.Expand.Samples.csproj --configuration Release -- all
 ```
 
-15 个场景覆盖常用能力并包含断言。邮件与 FTP 只验证服务注册，不进行外部通信。配置示例只读取随项目提供的演示 JSON。[示例说明](samples/README.md)、[实际运行输出](sample-output.md)、[API 参考](api.md)。
+16 个场景覆盖常用能力并包含断言。邮件与 FTP 只验证服务注册，不进行外部通信。配置示例只读取随项目提供的演示 JSON。[示例说明](samples/README.md)、[实际运行输出](sample-output.md)、[API 参考](api.md)。
 
 ## 依赖与适用范围
 

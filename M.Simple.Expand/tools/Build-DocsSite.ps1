@@ -14,7 +14,8 @@ $sampleProject = Join-Path $projectRoot 'docs/samples/M.Simple.Expand.Samples.cs
 if ($LASTEXITCODE -ne 0) { throw 'Build failed. See artifacts/docs-build.log.' }
 $sampleOutput = & dotnet run --project $sampleProject --configuration Release --no-build -- all
 if ($LASTEXITCODE -ne 0) { throw ('Samples failed: ' + ($sampleOutput -join "`n")) }
-$markdown = "# 实际运行结果`n`n由文档构建脚本运行全部 15 个场景生成。示例含断言；未访问真实 SMTP、FTP 或业务数据库。`n`n" + '```text' + "`n" + ($sampleOutput -join "`n") + "`n" + '```' + "`n"
+$sceneCount = @($sampleOutput | Where-Object { $_ -match '^\[[a-z]+\]$' }).Count
+$markdown = "# 实际运行结果`n`n由文档构建脚本运行全部 $sceneCount 个场景生成。示例含断言；未访问真实 SMTP、FTP 或业务数据库。`n`n" + '```text' + "`n" + ($sampleOutput -join "`n") + "`n" + '```' + "`n"
 [System.IO.File]::WriteAllText((Join-Path $projectRoot 'docs/sample-output.md'), $markdown, [System.Text.UTF8Encoding]::new($false))
 & dotnet run --project $sampleProject --configuration Release --no-build -- --write-api (Join-Path $projectRoot 'docs/api.md')
 if ($LASTEXITCODE -ne 0) { throw 'API reference generation failed.' }

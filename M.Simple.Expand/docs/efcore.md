@@ -1,6 +1,6 @@
 # M.Simple.EntityFrameworkCore
 
-.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 `1.0.0.8`。提供单主键及联合主键实体仓储、工作单元、条件查询、DTO 分页和 EF 原生条件更新/删除。
+.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 `1.0.1.1`。提供单主键及联合主键实体仓储、工作单元、条件查询、DTO 分页和 EF 原生条件更新/删除。
 
 1.0.0.7 包含不兼容 API 变更：仅保留单泛型仓储，移除实体基类及接口，工作单元改名为 ISimpleUnitOfWork。升级前请按下方迁移说明调整调用方。
 
@@ -78,6 +78,58 @@ services.AddSimpleEfCore<AppDbContext>();
 
 MySQL 同样先使用对应提供程序的 UseMySql 配置 DbContext，再调用 AddSimpleEfCore。仅允许一个默认上下文，仓储和工作单元均为 Scoped。
 
+### 完整连接配置示例
+
+下面使用 SQL Server；在使用方项目目录安装：
+
+```powershell
+dotnet add package M.Simple.EntityFrameworkCore --version 1.0.1.1
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 8.0.22
+```
+
+appsettings.json：
+
+```json
+{
+  "ConnectionStrings": {
+    "Business": "Server=localhost;Database=MyBusiness;Integrated Security=true;TrustServerCertificate=true"
+  }
+}
+```
+
+Program.cs：
+
+```csharp
+using M.Simple.EntityFrameworkCore; // 本次新增：仓储与工作单元注册。
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllers();
+// 本次新增：从 ConnectionStrings:Business 读取连接，注册同作用域的上下文与仓储。
+var connection = builder.Configuration.GetConnectionString("Business")
+    ?? throw new InvalidOperationException("缺少 ConnectionStrings:Business");
+builder.Services.AddSimpleEfCore<AppDbContext>(options => options.UseSqlServer(connection));
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    public DbSet<Product> Products => Set<Product>();
+}
+
+public sealed class Product
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public decimal Price { get; set; }
+    public bool Enabled { get; set; } = true;
+}
+```
+
+数据库表通过应用自身的 EF 迁移创建；服务注册不会自动建库建表。MySQL 项目改装 Pomelo.EntityFrameworkCore.MySql 8.x，将连接串改为 MySQL 格式，注册改为下面的 UseMySql 示例。两种提供程序按实际数据库选择一种。
+
 ### 合并注册与可选 SQL 日志（1.0.0.8）
 
 ```csharp
@@ -135,6 +187,13 @@ if (toRemove is not null)
 ```
 
 `AddRange` / `RemoveRange` 用于多个实体，仍通过 EF 跟踪和保存，并非原生批量 SQL。`Remove` 和 `RemoveRange` 均为物理删除。多仓储修改通过同一个 `ISimpleUnitOfWork` 一次保存。
+
+新增操作也提供 `AddAsync(entity, token)`、`AddRangeAsync(entities, token)`，支持需要异步访问数据库的值生成器。它们仍只添加跟踪状态，不立即保存，必须调用 `SaveChangesAsync(token)` 才会插入数据。普通自增主键通常使用同步 `Add` 即可。`Update`、`UpdateRange`、`UpdateProperties`、`Remove`、`RemoveRange` 只修改内存跟踪状态，保留同步 API；数据库写入由异步保存完成，不使用 `Task.Run` 包装。
+
+```csharp
+await products.AddAsync(product, token);
+await unitOfWork.SaveChangesAsync(token);
+```
 
 已移除 IEntity<TKey> 接口和 Entity<TKey> 基类，实体自行声明主键属性，无需继承或实现公共实体类型。仓储从 EF 模型读取主键，支持 [Key] 标注或 Fluent API 的 HasKey 配置；属性名和数据库列名可以自行定义。名为 Id 的属性可由 EF 按约定识别为主键。原先继承 Entity<TKey> 的实体需要移除继承并自行声明主键属性；直接实现 IEntity<TKey> 或使用其泛型约束的调用方需要同步移除引用。
 
@@ -260,22 +319,25 @@ await foreach (var batch in query.ToBatchesAsync(p => p.Id,
 - 输入应为未应用 Skip/Take 的实体查询。每批使用 AsNoTracking，仍遵守查询条件和全局过滤器；处理期间可删除已读记录，但不要修改未读记录的排序键。批次间不保证快照一致，并发新增或修改可能影响结果，需要固定范围时先增加上限筛选，或自行配置事务隔离级别。
 - 支持 cancellationToken 和 WithCancellation；同一 DbContext 上按顺序读取和处理，不要并行执行数据库操作。
 
-## 参数化批量插入
+## 批量插入与原生 BulkCopy
 
-`DbContext.InsertInBatchesAsync` 支持 Pomelo MySQL 和 Microsoft SQL Server，不新增 Bulk 库或数据库驱动依赖；应用仍需安装对应的 EF 提供程序。SQLite、Oracle 等提供程序目前会明确拒绝。
+`DbContext.InsertInBatchesAsync` 支持 Pomelo MySQL 和 Microsoft SQL Server，通过运行时适配使用现有提供程序的 BulkCopy，不新增数据库驱动依赖；应用仍需安装对应的 EF 提供程序。SQLite、Oracle 等提供程序目前会明确拒绝。
 
 ```csharp
 int inserted = await dbContext.InsertInBatchesAsync(entities,
     new BatchInsertOptions
     {
+        Mode = BatchInsertMode.Auto, // 优先原生 BulkCopy，不满足条件时使用参数化 SQL
         BatchSize = 1000,           // 没有外部事务时，每批独立提交
         MaxRowsPerStatement = null  // MySQL 默认 1000 行；SQL Server 默认 20 行
     }, cancellationToken: token);
 ```
 
-立即执行参数化多行 INSERT，不需要 SaveChangesAsync，不回填自增 ID 或其他数据库生成值，不添加、分离或修改实体的跟踪状态。不要将同一批实体同时 Add 到上下文，否则后续保存会重复插入。
+立即执行原生 BulkCopy 或参数化多行 INSERT，不需要 SaveChangesAsync，不回填自增 ID 或其他数据库生成值，不添加、分离或修改实体的跟踪状态。不要将同一批实体同时 Add 到上下文，否则后续保存会重复插入。
 
-每条语句会按字段数量进一步限制参数数目（MySQL 60000，SQL Server 2090），且最多 1000 行。大文本、二进制数据仍可能超出 MySQL max_allowed_packet，应减小 MaxRowsPerStatement；目前不按字节大小自动拆分。批次输入只枚举一次，内存中保留当前批次，不接受 null 元素。
+参数化 SQL 模式下，每条语句会按字段数量进一步限制参数数目（MySQL 60000，SQL Server 2090），且最多 1000 行。大文本、二进制数据仍可能超出 MySQL max_allowed_packet，应减小 MaxRowsPerStatement；目前不按字节大小自动拆分。批次输入只枚举一次，内存中保留当前批次，不接受 null 元素。
+
+`Mode` 有三种选择：`Auto` 默认优先使用 MySqlBulkCopy / SqlBulkCopy，不可用时回退参数化 SQL；`ParameterizedSql` 强制参数化 SQL；`NativeBulkCopy` 要求原生能力，不满足时抛异常。MySQL 原生模式需要连接串 `AllowLoadLocalInfile=true` 和服务端 `local_infile=ON`，否则 Auto 回退。`MaxRowsPerStatement` 仅限制参数化语句；`BatchSize` 同时限制两种模式的批次大小。两种模式均不回填自增 ID。
 
 从 EF 元数据读取表、列和类型转换，排除 ValueGenerated 非 Never 或禁止保存的字段，包括自增、计算及配置为数据库生成默认值的字段。这些字段即使实体有值也不会写入。仅支持有主键的简单单表映射，拒绝继承、Owned、Complex、实体拆表、表共享及需插入的影子/字段属性；关联实体不会自动插入。
 
@@ -319,4 +381,4 @@ dotnet test M.Simple.EntityFrameworkCore.Test/M.Simple.EntityFrameworkCore.Test.
 dotnet run --project M.Simple.EntityFrameworkCore.Sample/M.Simple.EntityFrameworkCore.Sample.csproj
 ```
 
-本仓库已移除 MySQL / SQL Server 适配包、注册快捷方法及原生批量写入功能。此前使用适配包的项目需改为直接引用核心包及数据库提供程序，并自行配置 DbContext。已发布的旧包不受本地源码删除影响。
+本仓库不再维护独立 MySQL / SQL Server 适配包及其注册快捷方法。直接引用核心包和数据库提供程序，并自行配置 DbContext；原生批量写入由核心包 InsertInBatchesAsync 提供。

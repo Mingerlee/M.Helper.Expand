@@ -730,6 +730,14 @@ System.Collections.Generic.IEnumerable`1[T] Flatten[T](System.Collections.Generi
 
 M.Simple.Expand扩展扁平化嵌套集合
 
+### GetAttribute
+
+```text
+TAttribute GetAttribute[TAttribute](System.Reflection.MemberInfo, Boolean)
+```
+
+读取单个特性；无特性时返回 null，重复特性仍由框架报告歧义。
+
 ### GetAttributeOfType
 
 ```text
@@ -737,6 +745,14 @@ T GetAttributeOfType[T](System.Enum)
 ```
 
 M.Simple.Expand扩展直接获取特性
+
+### GetAttributes
+
+```text
+System.Collections.Generic.IReadOnlyList`1[TAttribute] GetAttributes[TAttribute](System.Reflection.MemberInfo, Boolean)
+```
+
+读取特性列表；继承和 AllowMultiple 规则沿用框架行为。
 
 ### GetDate
 
@@ -794,6 +810,14 @@ System.String GetEncryptSecret(System.Guid)
 
 M.Simple.Expand扩展随机秘钥(Guid)
 
+### GetFieldOrNull
+
+```text
+System.Reflection.FieldInfo GetFieldOrNull(System.Type, System.String, System.Reflection.BindingFlags)
+```
+
+按名称获取公开实例字段；找不到时返回 null。
+
 ### GetFirstDayOfMonth
 
 ```text
@@ -801,6 +825,30 @@ System.DateTime GetFirstDayOfMonth(System.DateTime)
 ```
 
 M.Simple.Expand扩展 获取当月第一天
+
+### GetGenericBaseType
+
+```text
+System.Type GetGenericBaseType(System.Type, System.Type)
+```
+
+返回类型自身或其基类中匹配泛型定义的构造类型；找不到时返回 null。
+
+### GetGenericInterfaces
+
+```text
+System.Collections.Generic.IReadOnlyList`1[System.Type] GetGenericInterfaces(System.Type, System.Type)
+```
+
+返回匹配泛型接口定义的全部接口（包括自身），保留同一接口定义的不同构造类型。
+
+### GetImplementations
+
+```text
+System.Collections.Generic.IReadOnlyList`1[System.Type] GetImplementations[TContract](System.Reflection.Assembly)
+```
+
+查找程序集中的公开、非抽象且非开放泛型的接口实现类型。
 
 ### GetLastDayOfMonth
 
@@ -858,6 +906,30 @@ Int32 GetListHashCode(System.Collections.Generic.IList`1[System.String])
 
 重载或注释详情请对照功能手册与源码。
 
+### GetLoadableTypes
+
+```text
+System.Collections.Generic.IReadOnlyList`1[System.Type] GetLoadableTypes(System.Reflection.Assembly)
+```
+
+获取程序集成功加载的类型；部分类型加载失败时保留其余可用类型。
+
+### GetMemberDisplayName
+
+```text
+System.String GetMemberDisplayName(System.Reflection.MemberInfo)
+```
+
+获取 Display.Name、DisplayName、Description，均未提供时返回成员名称。
+
+### GetMethodOrNull
+
+```text
+System.Reflection.MethodInfo GetMethodOrNull(System.Type, System.String, System.Type[], System.Reflection.BindingFlags)
+```
+
+按名称和参数类型精确获取方法，避免重载造成歧义。
+
 ### GetNextGuid
 
 ```text
@@ -873,6 +945,30 @@ System.String GetNoHyphenString(System.Guid)
 ```
 
 M.Simple.Expand扩展转换为无横线的GUID字符串
+
+### GetNonNullableType
+
+```text
+System.Type GetNonNullableType(System.Type)
+```
+
+Nullable<T> 返回 T，其余类型返回自身。
+
+### GetPropertyOrNull
+
+```text
+System.Reflection.PropertyInfo GetPropertyOrNull(System.Type, System.String, System.Reflection.BindingFlags)
+```
+
+按名称获取公开实例属性；找不到时返回 null。
+
+### GetPropertyValue
+
+```text
+T GetPropertyValue[T](System.Object, System.String)
+```
+
+按名称读取公开实例属性；不存在或不可读时抛出 MissingMemberException。
 
 ### GetRealLength
 
@@ -978,6 +1074,14 @@ Boolean IsNullOrEmptyOrWhiteSpace(System.String)
 
 M.Simple.Expand扩展判断字符串是否为 null/空/空白字符
 
+### IsNullableType
+
+```text
+Boolean IsNullableType(System.Type)
+```
+
+判断是否为 Nullable<T>；无法判断引用类型的可空注解。
+
 ### IsOverlap
 
 ```text
@@ -993,6 +1097,30 @@ Boolean IsOverlap(System.Collections.Generic.List`1[M.Simple.Expand.Models.DateT
 ```
 
 重载或注释详情请对照功能手册与源码。
+
+### IsPublicReadable
+
+```text
+Boolean IsPublicReadable(System.Reflection.PropertyInfo)
+```
+
+是否为公开可读的非静态、非索引属性。
+
+### IsPublicWritable
+
+```text
+Boolean IsPublicWritable(System.Reflection.PropertyInfo)
+```
+
+是否为公开可写的非静态、非索引属性；不表示业务上允许修改。
+
+### IsSimpleType
+
+```text
+Boolean IsSimpleType(System.Type)
+```
+
+判断类型是否为常见标量类型；可空类型按其底层类型判断。
 
 ### IsToday
 
@@ -1444,6 +1572,14 @@ Microsoft.Extensions.Configuration.IConfigurationBuilder SetConfigurationBasePat
 
 M.Simple.Expand扩展自定义扩展方法，模拟 SetBasePath 的功能
 
+### SetPropertyValue
+
+```text
+Void SetPropertyValue(System.Object, System.String, System.Object)
+```
+
+按名称设置公开实例属性；字符串值沿用 SetStringValue 的类型转换规则。
+
 ### SetStringValue
 
 ```text
@@ -1770,6 +1906,14 @@ M.Simple.Expand扩展汉字转化为拼音
 
 返回：全拼
 
+### ToPropertyDictionary
+
+```text
+System.Collections.Generic.Dictionary`2[System.String,System.Object] ToPropertyDictionary(System.Object, Boolean, Boolean, System.Collections.Generic.IEnumerable`1[System.String])
+```
+
+将公开可读实例属性浅拷贝到字典。默认保留 null、使用属性名称；显示名称冲突会报错。
+
 ### ToRound
 
 ```text
@@ -1904,6 +2048,36 @@ Int32 GetHashCode(T)
 
 ```text
 M.Simple.Expand.FastAllPropertiesEqualityComparer`1[T] Instance
+```
+
+## M.Simple.Expand.LongToStringConverter
+
+将 long 输出为字符串，避免 JavaScript 大整数精度丢失；空值或无效字符串读作 0。
+
+### LongToStringConverter
+
+```text
+Void .ctor()
+```
+
+重载或注释详情请对照功能手册与源码。
+
+### HandleNull
+
+```text
+Boolean HandleNull
+```
+
+### Read
+
+```text
+Int64 Read(System.Text.Json.Utf8JsonReader ByRef, System.Type, System.Text.Json.JsonSerializerOptions)
+```
+
+### Write
+
+```text
+Void Write(System.Text.Json.Utf8JsonWriter, Int64, System.Text.Json.JsonSerializerOptions)
 ```
 
 ## M.Simple.Expand.Models.AESEncryptResultModel
@@ -2210,6 +2384,36 @@ System.String PublicKey
 
 公有Key---加密key
 
+## M.Simple.Expand.NullableLongToStringConverter
+
+将 long? 输出为字符串；空值或无效字符串读作 null。
+
+### NullableLongToStringConverter
+
+```text
+Void .ctor()
+```
+
+重载或注释详情请对照功能手册与源码。
+
+### HandleNull
+
+```text
+Boolean HandleNull
+```
+
+### Read
+
+```text
+System.Nullable`1[System.Int64] Read(System.Text.Json.Utf8JsonReader ByRef, System.Type, System.Text.Json.JsonSerializerOptions)
+```
+
+### Write
+
+```text
+Void Write(System.Text.Json.Utf8JsonWriter, System.Nullable`1[System.Int64], System.Text.Json.JsonSerializerOptions)
+```
+
 ## M.Simple.Expand.PropertyEqualityComparer`2
 
 通用按属性比较的比较器（适用于任何类型按指定属性判断相等）
@@ -2312,6 +2516,60 @@ System.String NextIdString()
 
 返回：字符串格式的雪花ID
 
+## M.Simple.Expand.SysTextDateFormatConverter
+
+将 DateTime? 输出为 yyyy/MM/dd，null 输出为空字符串；空值或无效日期读作 null。
+
+### SysTextDateFormatConverter
+
+```text
+Void .ctor()
+```
+
+重载或注释详情请对照功能手册与源码。
+
+### HandleNull
+
+```text
+Boolean HandleNull
+```
+
+### Read
+
+```text
+System.Nullable`1[System.DateTime] Read(System.Text.Json.Utf8JsonReader ByRef, System.Type, System.Text.Json.JsonSerializerOptions)
+```
+
+### Write
+
+```text
+Void Write(System.Text.Json.Utf8JsonWriter, System.Nullable`1[System.DateTime], System.Text.Json.JsonSerializerOptions)
+```
+
+## M.Simple.Expand.SysTextDecimalConverter
+
+将 decimal 保留两位小数（中点取偶）后输出为 JSON 数字，支持读取数字或数字字符串。
+
+### SysTextDecimalConverter
+
+```text
+Void .ctor()
+```
+
+重载或注释详情请对照功能手册与源码。
+
+### Read
+
+```text
+System.Decimal Read(System.Text.Json.Utf8JsonReader ByRef, System.Type, System.Text.Json.JsonSerializerOptions)
+```
+
+### Write
+
+```text
+Void Write(System.Text.Json.Utf8JsonWriter, System.Decimal, System.Text.Json.JsonSerializerOptions)
+```
+
 ## M.Simple.Expand.UniqueCodeGenerator
 
 唯一编码帮助
@@ -2362,9 +2620,9 @@ System.String GenerateTimeStampGuidCode()
 
 - `Extensions/Extensions.Money.cs`
 
-- `Extensions/Extensions.String.cs`
+- `Extensions/Extensions.Reflection.cs`
 
-- `Extensions/Extensions.cs`
+- `Extensions/Extensions.String.cs`
 
 ### Attributes
 
@@ -2395,6 +2653,8 @@ System.String GenerateTimeStampGuidCode()
 - `Helper/ChineseCalendarHelper.cs`
 
 - `Helper/EncryptHelper.cs`
+
+- `Helper/JsonTextConverterHelper.cs`
 
 - `Helper/Public/AppSetting.cs`
 

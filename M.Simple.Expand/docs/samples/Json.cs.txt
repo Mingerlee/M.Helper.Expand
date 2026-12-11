@@ -1,0 +1,29 @@
+using System.Text.Json;
+using M.Simple.Expand;
+
+static partial class Demo
+{
+    public static void Json()
+    {
+        var options = new JsonSerializerOptions();
+        options.Converters.Add(new LongToStringConverter());
+        options.Converters.Add(new NullableLongToStringConverter());
+        options.Converters.Add(new SysTextDecimalConverter());
+        options.Converters.Add(new SysTextDateFormatConverter());
+
+        var order = new JsonOrder(9007199254740993L, null, 12.345m, new DateTime(2026, 12, 4));
+        string json = JsonSerializer.Serialize(order, options);
+        Console.WriteLine(json);
+        using var document = JsonDocument.Parse(json);
+        Check(document.RootElement.GetProperty("Id").GetString() == "9007199254740993", "大整数以字符串输出");
+        Check(document.RootElement.GetProperty("Amount").GetDecimal() == 12.34m, "金额中点取偶保留两位");
+        Check(document.RootElement.GetProperty("Date").GetString() == "2026/12/04", "日期格式");
+        Check(JsonSerializer.Deserialize<JsonOrder>(json, options) == order with { Amount = 12.34m }, "JSON 往返");
+        Check(JsonSerializer.Deserialize<long>("\"invalid\"", options) == 0, "无效 long 字符串读作零");
+        Check(JsonSerializer.Deserialize<long?>("\"invalid\"", options) is null, "无效可空 long 字符串");
+        Check(JsonSerializer.Serialize<DateTime?>(null, options) == "\"\"", "空日期输出空字符串");
+        Check(JsonSerializer.Deserialize<decimal>("\"12.345\"", options) == 12.345m, "金额读取保留原精度");
+    }
+}
+
+public sealed record JsonOrder(long Id, long? ParentId, decimal Amount, DateTime? Date);
