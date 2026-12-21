@@ -1,5 +1,11 @@
 [
   {
+    "name": "M.Simple.Excel",
+    "slug": "excel",
+    "title": "Excel 数据导入导出",
+    "version": "1.0.0.1"
+  },
+  {
     "name": "M.Simple.Pinyin",
     "slug": "pinyin",
     "title": "独立拼音与多音词组",

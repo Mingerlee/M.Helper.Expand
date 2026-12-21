@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>1.0.0.1</Version>
+    <Authors>Mr.Sunny</Authors>
+    <Description>Streaming XLSX import and export using only .NET libraries.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>excel;xlsx;import;export;openxml</PackageTags>
+  </PropertyGroup>
+  <ItemGroup><None Update="README.md" Pack="true" PackagePath="/" /></ItemGroup>
+</Project>

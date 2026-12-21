@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="M.Simple 使用文档、API 说明与可运行示例"><title>Excel 数据导入导出 · M.Simple.Expand</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css?v=20261125-nav2"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-root=""><a class="skip-link" href="#main-content">跳到正文</a><aside class="sidebar" id="sidebar"><a class="brand" href="index.html"><span class="brand-icon">M.</span><span>M.Simple.Expand<small>Expand 原版手册</small></span></a><div class="nav-scroll"><div class="nav-label">开始</div><a class="nav-item " href="index.html">文档首页</a><a class="nav-item " href="quickstart.html">快速开始</a><a class="nav-item " href="samples.html">运行示例</a><a class="nav-item " href="sample-output.html">示例运行结果</a><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Expand</summary><a class="nav-item " href="guides/strings.html">字符串</a><a class="nav-item " href="guides/chinese.html">中文与拼音</a><a class="nav-item " href="guides/datetime.html">日期与时间</a><a class="nav-item " href="guides/money.html">金额</a><a class="nav-item " href="guides/collections.html">集合与比较器</a><a class="nav-item " href="guides/dictionary.html">字典</a><a class="nav-item " href="guides/enums.html">枚举</a><a class="nav-item " href="guides/datatable.html">DataTable</a><a class="nav-item " href="guides/comparison.html">实体比较与赋值</a><a class="nav-item " href="guides/crypto.html">加解密与摘要</a><a class="nav-item " href="guides/configuration.html">配置读取</a><a class="nav-item " href="guides/identifiers.html">GUID 与编码</a><a class="nav-item " href="guides/validation.html">校验特性</a><a class="nav-item " href="guides/json.html">JSON 序列化</a><a class="nav-item " href="guides/reflection.html">反射扩展</a></details><details class="nav-package-group" open><summary class="nav-label nav-package">M.Simple.Excel</summary><a class="nav-item active" href="excel.html" aria-current="page">Excel 数据导入导出</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Pinyin</summary><a class="nav-item " href="pinyin.html">独立拼音与多音词组</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization</summary><a class="nav-item " href="authorization.html">页面、操作与数据范围权限</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization.AspNetCore</summary><a class="nav-item " href="authorization-aspnetcore.html">Web 鉴权与页面按钮能力</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Authorization.EntityFrameworkCore</summary><a class="nav-item " href="authorization-efcore.html">数据范围 SQL 过滤与权限存储</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Logging</summary><a class="nav-item " href="logging.html">日志与日志工作台</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching</summary><a class="nav-item " href="caching.html">内存缓存与统一缓存接口</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.Redis</summary><a class="nav-item " href="caching-redis.html">Redis 缓存接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.MongoDB</summary><a class="nav-item " href="caching-mongodb.html">MongoDB 缓存接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Caching.Dashboard</summary><a class="nav-item " href="caching-dashboard.html">缓存管理工作台</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Interception</summary><a class="nav-item " href="interception.html">接口 AOP 与前后置钩子</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Email</summary><a class="nav-item " href="email.html">邮件服务接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.Ftp</summary><a class="nav-item " href="ftp.html">FTP 文件服务接入</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Services.DependencyInjection</summary><a class="nav-item " href="dependency-injection.html">特性注册与属性装配</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.AspNetCore.Response</summary><a class="nav-item " href="response.html">MVC 统一响应</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.EntityFrameworkCore</summary><a class="nav-item " href="efcore.html">基础仓储与工作单元</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.Container</summary><a class="nav-item " href="container.html">容器接入与程序集扫描</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Simple.AspNetCore.Response.Swagger</summary><a class="nav-item " href="response-swagger.html">统一响应与 Swagger</a></details><details class="nav-package-group"><summary class="nav-label nav-package">M.Helper.Expand</summary><a class="nav-item " href="helper-expand.html">旧综合扩展包</a></details><div class="nav-label">参考</div><a class="nav-item " href="api.html">API 与源码索引</a><a class="nav-item " href="publishing.html">本地站点发布</a></div><div class="sidebar-footer"><span class="status-dot"></span>.NET 8 · 4.0.0.1</div></aside><div class="nav-backdrop" hidden></div><div class="workspace"><header class="topbar"><div class="topbar-left"><button class="menu-button" type="button" aria-label="切换导航" aria-controls="sidebar" aria-expanded="false">☰</button><span class="breadcrumb">文档<span>/</span>M.Simple.Excel</span></div><div class="topbar-actions"><button class="search-trigger" type="button"><span>搜索文档与 API</span><kbd>Ctrl K</kbd></button><a href="https://github.com/Mingerlee/M.Helper.Expand" target="_blank" rel="noopener" class="repository-link">原版项目 ↗</a></div></header><div class="content-grid"><main id="main-content" class="document"><div class="document-label">M.Simple.Excel</div><h1 id="msimpleexcel">M.Simple.Excel</h1>
+<p>.NET 8 独立 <code>.xlsx</code> 数据导入导出包，只使用 .NET 自带 ZIP/XML 类库。没有第三方运行时依赖，不依赖其他 M.Simple 包，无需安装 Office。</p>
+<h2 id="引用">引用</h2>
+<p>仓库内项目使用：</p>
+<div class="code-block"><div class="code-toolbar"><span>xml</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="xml">&lt;ProjectReference Include=&quot;../M.Simple.Excel/M.Simple.Excel.csproj&quot; /&gt;</code></pre></div>
+<p>发布后可使用 <code>dotnet add package M.Simple.Excel</code>。本地打包：</p>
+<div class="code-block"><div class="code-toolbar"><span>powershell</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="powershell">dotnet pack M.Simple.Excel/M.Simple.Excel.csproj -c Release -o artifacts/packages</code></pre></div>
+<h2 id="完整业务调用">完整业务调用</h2>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">using M.Simple.Excel;
+
+public sealed class Order
+{
+    public string? OrderNo { get; set; }
+    public decimal Amount { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+static void Configure(ExcelOptions&lt;Order&gt; options)
+{
+    options.SheetName = &quot;订单&quot;;
+    options.HeaderRow = 1;
+    options.FreezeHeader = true;
+    options.AutoFilter = true;
+    options.MaxRowsPerSheet = 1_048_576; // 含表头，超过后自动拆分为订单_2等
+    options.Column(x =&gt; x.OrderNo).Title(&quot;订单号&quot;).Width(28).AsText().Required();
+    options.Column(x =&gt; x.Amount).Title(&quot;金额&quot;).Format(&quot;0.0000&quot;)
+        .Validate(v =&gt; (decimal)v! &gt;= 0 ? null : &quot;金额不能小于零&quot;);
+    options.Column(x =&gt; x.CreatedAt).Title(&quot;创建时间&quot;).Width(24)
+        .Format(&quot;yyyy-mm-dd hh:mm:ss&quot;);
+}
+
+// orders 支持 IEnumerable&lt;Order&gt; 或 IAsyncEnumerable&lt;Order&gt;。
+using (var output = File.Create(&quot;订单.xlsx&quot;))
+{
+    await Excel.ExportAsync(output, orders, Configure, cancellationToken);
+}
+
+using (var input = File.OpenRead(&quot;订单.xlsx&quot;))
+{
+    await foreach (var row in Excel.ImportAsync&lt;Order&gt;(input, Configure, cancellationToken))
+    {
+        if (!row.IsValid)
+        {
+            foreach (var error in row.Errors)
+                Console.WriteLine($&quot;第{error.RowNumber}行 {error.ColumnName}: {error.RawValue}，{error.Message}&quot;);
+            continue;
+        }
+        // 按批次收集 row.Value，交给业务服务验证、匹配并入库。
+    }
+}</code></pre></div>
+<p>不配置列时使用公共可读实例属性，标题默认为属性名；显式配置后只处理指定列，顺序为首次调用 <code>Column</code> 的顺序。导入属性要求公共 setter，实体要求公共无参构造函数。</p>
+<p>导入根据表头匹配，忽略大小写，去掉文件表头两端空白；映射的每一列都必须存在。重复标题、缺失标题、损坏文件为文件级异常。字段转换和业务验证失败返回行错误，<code>Value</code> 为 null，后续行继续；完全空白行跳过。行号使用 Excel 原始行号。</p>
+<p><code>Required()</code> 检查原始值；非可空值类型即使未标注 Required，空值也会产生错误。可空类型允许空值。字符串保留原始空白。默认使用 <code>InvariantCulture</code>，可通过 <code>options.Culture</code> 调整文本转换。数值转换支持科学计数格式的浮点和 decimal；整数列要求整数文本。</p>
+<p>自定义转换和业务校验：</p>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">options.Column(x =&gt; x.Amount)
+    .Title(&quot;金额&quot;)
+    .ConvertUsing(raw =&gt; decimal.Parse(raw!.Replace(&quot;元&quot;, &quot;&quot;), options.Culture))
+    .Validate(value =&gt; (decimal)value! &gt;= 0 ? null : &quot;金额不能小于零&quot;);</code></pre></div>
+<p>转换器返回值必须匹配目标属性类型。<code>Validate</code> 返回 null/空字符串表示通过，其他文本作为错误原因；转换器、校验器应执行本地转换，数据库匹配在调用方分批处理。</p>
+<h2 id="多表与模板">多表与模板</h2>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">using var output = File.Create(&quot;业务数据.xlsx&quot;);
+using (var workbook = new ExcelWorkbookWriter(output))
+{
+    await workbook.WriteSheetAsync(orders, Configure, cancellationToken);
+    await workbook.WriteSheetAsync(Array.Empty&lt;Order&gt;(), options =&gt;
+    {
+        Configure(options);
+        options.SheetName = &quot;导入模板&quot;;
+    }, cancellationToken);
+} // 完成所有表后释放，才是完整 ZIP 文件</code></pre></div>
+<p>工作表依次写入，不支持并发。工作表名称不可重复，自动分表遇到重名时抛错。至少写一张表。导入用 <code>SheetName</code> 选择工作表，默认 <code>Sheet1</code>，不会自动合并分表。</p>
+<h2 id="类型与公式">类型与公式</h2>
+<ul><li>支持字符串、基础数字、布尔、枚举、Guid、DateTime、DateOnly、TimeOnly、TimeSpan、DateTimeOffset 及可空类型。DateTime/DateOnly 写为日期序列；枚举和其他类型写为文本。</li><li>长单号、身份证、银行卡用字符串或 <code>AsText()</code>，避免 Excel 的约 15 位有效数字限制。<code>decimal</code> 写入为数值，Excel 显示和重新保存受其数值精度限制。</li><li>DateTime 导出范围从 1900-01-01 起；不保存时区。导入识别常见内置和自定义日期格式，以及 1900/1904 日期系统。1900-02-29 返回错误。任意复杂条件格式不保证识别。</li><li>支持共享字符串、内联字符串和富文本的文本拼接，不保留字体等富文本样式。</li><li><code>FormulaMode</code> 默认 <code>CachedValue</code>，读取已有缓存，不计算公式；无缓存返回行错误。缓存可能过期。<code>FormulaText</code> 返回带 <code>=</code> 的公式文本，适合字符串属性；<code>Reject</code> 将公式记为行错误。共享公式依赖主单元格，文本模式不会展开从属公式。</li><li>导出字符串即使以 <code>=</code> 开头，也作为文本写入。第一版不提供公式写入 API。</li><li>支持 Excel <code>_xHHHH_</code> 文本转义、控制字符和原样文本转义序列。文本须为有效 Unicode。</li><li>不支持 <code>.xls</code>、加密文件、宏、图表、透视表、复杂模板编辑、Strict OOXML；仅处理标准 SpreadsheetML 数据工作表。</li></ul>
+<h2 id="流性能及限制">流、性能及限制</h2>
+<p>导出逐行读取数据并用 XmlWriter 直接写入 ZIP；不生成 DataTable 或全表 DOM。ZIP/XML 压缩和解析为同步操作，异步 API 用于消费异步数据源和复制不可定位输入，不表示所有文件 I/O 均异步。取消在读取行、转换列和复制输入时检查。</p>
+<p>输出流可以不可定位。输入不可定位时，先写系统临时文件，再读取 ZIP，结束、异常或提前释放枚举器时删除临时文件。调用方负责释放枚举器；<code>await foreach</code> 自动处理。传入流始终由调用方释放。输出建议使用空流，从文件开头导入。</p>
+<p>导入逐单元格解析，当前行、共享字符串表和受限的元数据会驻留内存；共享字符串超限直接拒绝，不提供磁盘索引模式。默认限制：</p>
+<div class="table-scroll"><table><thead><tr><th>配置</th><th>默认值</th></tr></thead><tbody><tr><td>MaxInputBytes</td><td>128 MiB</td></tr><tr><td>MaxUncompressedBytes</td><td>256 MiB，所有 ZIP 条目总计</td></tr><tr><td>MaxEntries</td><td>2048</td></tr><tr><td>MaxRows</td><td>1,048,576，按工作表行号</td></tr><tr><td>MaxColumns</td><td>16,384，按列地址</td></tr><tr><td>MaxCellLength</td><td>32,767 字符</td></tr><tr><td>MaxSharedStrings</td><td>1,000,000</td></tr><tr><td>MaxSharedStringCharacters</td><td>16 Mi 字符</td></tr></tbody></table></div>
+<p>工作簿、关系、样式元数据各限制 4 Mi 字符。XML 禁用 DTD 和外部实体，工作簿关系不访问外部地址。可按已知文件规模调整 <code>options.Limits</code>；大规模导出后重新导入时应相应调整文件和解压限制。</p>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">options.Limits.MaxInputBytes = 256L * 1024 * 1024;
+options.Limits.MaxUncompressedBytes = 512L * 1024 * 1024;
+options.Limits.MaxSharedStringCharacters = 32L * 1024 * 1024;</code></pre></div>
+<p>导出失败或取消后，输出可能包含部分数据，调用方应丢弃该文件；业务事务、分批保存、恢复和去重由调用方管理。无需 appsettings.json、DI 注册或数据库。</p>
+<h2 id="运行与验证">运行与验证</h2>
+<div class="code-block"><div class="code-toolbar"><span>powershell</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="powershell">dotnet run --project M.Simple.Excel.Sample -c Release -f net8.0
+dotnet test M.Simple.Excel.Test/M.Simple.Excel.Test.csproj -c Release</code></pre></div>
+<p>测试项目的 MSTest 依赖仅用于测试，不进入运行时包。测试包含手工构造的独立 ZIP/XML 样例、关系路径、稀疏列、富文本、日期、错误、限制、非定位流和异步数据源。</p><footer class="page-footer">M.Simple <span>原版扩展与服务使用手册</span><a href="index.html">返回首页 ↑</a></footer></main><aside class="page-toc"><div>本页内容</div><a class="toc-level-2" href="#引用">引用</a><a class="toc-level-2" href="#完整业务调用">完整业务调用</a><a class="toc-level-2" href="#多表与模板">多表与模板</a><a class="toc-level-2" href="#类型与公式">类型与公式</a><a class="toc-level-2" href="#流性能及限制">流、性能及限制</a><a class="toc-level-2" href="#运行与验证">运行与验证</a></aside></div></div><dialog class="search-dialog"><div class="search-dialog-header"><label class="sr-only" for="search-input">搜索文档</label><input id="search-input" placeholder="搜索方法名、包名或关键字…" autocomplete="off"><button class="close-search" type="button" aria-label="关闭搜索">Esc</button></div><div class="search-results" aria-live="polite"></div><div class="search-hint">输入关键字搜索全部文档 · 按 Esc 关闭</div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>
