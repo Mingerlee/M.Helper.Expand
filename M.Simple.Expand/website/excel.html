@@ -8,6 +8,54 @@
 <p>发布后可使用 <code>dotnet add package M.Simple.Excel</code>。本地打包：</p>
 <div class="code-block"><div class="code-toolbar"><span>powershell</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="powershell">dotnet pack M.Simple.Excel/M.Simple.Excel.csproj -c Release -o artifacts/packages</code></pre></div>
 <h2 id="完整业务调用">完整业务调用</h2>
+<h3 id="默认使用无需-configure1003-起">默认使用：无需 Configure（1.0.0.3 起）</h3>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">using System.ComponentModel.DataAnnotations;
+using M.Simple.Excel;
+
+[ExcelSheetName(&quot;订单&quot;)]
+public sealed class OrderImport
+{
+    [ExcelColumnTitle(&quot;订单号&quot;)]
+    [Required(ErrorMessage = &quot;订单号不能为空&quot;)]
+    [MaxLength(64)]
+    public string? OrderNo { get; set; }
+
+    [ExcelColumnTitle(&quot;金额&quot;)]
+    [Range(typeof(decimal), &quot;0&quot;, &quot;999999999999.9999&quot;)]
+    [ExcelDecimalScale(4)]
+    public decimal Amount { get; set; }
+
+    [ExcelColumnTitle(&quot;创建时间&quot;)]
+    [ExcelDateRange(&quot;1900-01-01&quot;)]
+    public DateTime CreatedAt { get; set; }
+}
+
+await Excel.ExportAsync(outputStream, orders);
+await foreach (var row in Excel.ImportAsync&lt;OrderImport&gt;(inputStream))
+{
+    if (!row.IsValid) { /* 处理 row.Errors */ continue; }
+    // 按批次保存 row.Value
+}</code></pre></div>
+<p>导入和导出默认使用全部公共可读属性及其标题。工作表名优先使用调用方设置的 <code>SheetName</code>，其次读取类上的 <code>ExcelSheetName</code>（支持继承），未标注时为 <code>Sheet1</code>。字符串默认按文本写入，可保留长单号和前导零；默认列宽18，日期使用 <code>yyyy-mm-dd hh:mm:ss</code>，数字使用 General 格式。金额精度校验不会改变导出显示格式。</p>
+<p>导入完成单元格类型转换后执行属性上的 DataAnnotations 校验，如 Required、MaxLength、StringLength、Range、RegularExpression；这些都是 .NET 自带类库，无第三方依赖。<code>ExcelDecimalScale</code> 针对 decimal 限制有效小数位（尾部零不计）；<code>ExcelDateRange</code> 针对 DateTime/DateOnly，支持起止日期，格式为 yyyy-MM-dd，包含结束日期全天，省略结束日期表示不限上界。空值由 Required 决定，非可空值类型空单元格仍为类型转换错误。</p>
+<p>特性和显式 <code>.Validate(...)</code> 均保留，特性通过后继续执行业务校验。每个字段返回第一个错误。导出不执行导入校验，允许生成模板和错误样例。此处仅校验属性，不执行类级校验或 IValidatableObject，也不处理数据库关联验证。</p>
+<h3 id="特殊需求可选配置覆盖">特殊需求：可选配置覆盖</h3>
+<p>1.0.0.4 起，单独调整某列使用 <code>ConfigureColumn</code>，保留其他所有默认列及其校验。例如只将备注列宽改为120：</p>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">await Excel.ExportAsync(outputStream, orders, options =&gt;
+{
+    options.ConfigureColumn(x =&gt; x.Remark).Width(120);
+});</code></pre></div>
+<p><code>ConfigureColumn</code> 支持 Title、Width、Format、AsText、Required、ConvertUsing、Validate 等现有链式设置。只配置目标列，不改变默认列集合和列顺序；导入时也不会丢失其他字段或跳过其他字段校验。列宽仅影响导出显示。</p>
+<p><code>Column</code> 继续用于显式选择列，与 <code>ConfigureColumn</code> 分开：调用 Column 后只处理显式选择的列；ConfigureColumn 不会额外加入未选中的列。两种入口对同一属性共享设置，同一设置后调用的值生效。</p>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">await Excel.ExportAsync(outputStream, orders, options =&gt;
+{
+    options.SheetName = &quot;本月订单&quot;; // 覆盖 ExcelSheetName
+    options.ConfigureColumn(x =&gt; x.OrderNo).Width(28);
+    options.ConfigureColumn(x =&gt; x.Amount).Format(&quot;0.0000&quot;);
+    options.ConfigureColumn(x =&gt; x.CreatedAt).Width(24);
+});</code></pre></div>
+<p>沿用现有列选择行为：只要显式调用 Column，就只处理列出的属性，顺序为首次调用顺序；特性校验不会被该回调关闭。只调整工作表名、冻结表头等全局选项时，无需枚举列。默认路径完全不需要配置回调。</p>
+<h3 id="传统完整配置示例">传统完整配置示例</h3>
 <div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">using M.Simple.Excel;
 
 public sealed class Order
@@ -50,7 +98,21 @@ using (var input = File.OpenRead(&quot;订单.xlsx&quot;))
         // 按批次收集 row.Value，交给业务服务验证、匹配并入库。
     }
 }</code></pre></div>
-<p>不配置列时使用公共可读实例属性，标题默认为属性名；显式配置后只处理指定列，顺序为首次调用 <code>Column</code> 的顺序。导入属性要求公共 setter，实体要求公共无参构造函数。</p>
+<p><code>ExcelColumnTitleAttribute</code> 可以直接放在实体属性上，自动作为导入表头和导出表头：</p>
+<div class="code-block"><div class="code-toolbar"><span>csharp</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="csharp">public sealed class Order
+{
+    [ExcelColumnTitle(&quot;订单号&quot;)]
+    public string? OrderNo { get; set; }
+
+    [ExcelColumnTitle(&quot;金额&quot;)]
+    public decimal Amount { get; set; }
+}
+
+// 只配置格式、校验等其他选项，不必重复写 Title。
+options.Column(x =&gt; x.OrderNo).AsText().Required();
+options.Column(x =&gt; x.Amount).Format(&quot;0.0000&quot;);</code></pre></div>
+<p>特性支持继承属性。显式调用 <code>.Title(&quot;自定义标题&quot;)</code> 时优先级最高；没有特性时沿用属性名。标题重复会在导入或导出开始时抛出配置异常。未调用 <code>Column</code> 时，公共属性会自动作为列，仍然使用特性标题。</p>
+<p>导入属性要求公共 setter，实体要求公共无参构造函数。</p>
 <p>导入根据表头匹配，忽略大小写，去掉文件表头两端空白；映射的每一列都必须存在。重复标题、缺失标题、损坏文件为文件级异常。字段转换和业务验证失败返回行错误，<code>Value</code> 为 null，后续行继续；完全空白行跳过。行号使用 Excel 原始行号。</p>
 <p><code>Required()</code> 检查原始值；非可空值类型即使未标注 Required，空值也会产生错误。可空类型允许空值。字符串保留原始空白。默认使用 <code>InvariantCulture</code>，可通过 <code>options.Culture</code> 调整文本转换。数值转换支持科学计数格式的浮点和 decimal；整数列要求整数文本。</p>
 <p>自定义转换和业务校验：</p>
@@ -86,4 +148,6 @@ options.Limits.MaxSharedStringCharacters = 32L * 1024 * 1024;</code></pre></div>
 <h2 id="运行与验证">运行与验证</h2>
 <div class="code-block"><div class="code-toolbar"><span>powershell</span><button class="copy-button" type="button" aria-label="复制代码">复制代码</button></div><pre><code data-language="powershell">dotnet run --project M.Simple.Excel.Sample -c Release -f net8.0
 dotnet test M.Simple.Excel.Test/M.Simple.Excel.Test.csproj -c Release</code></pre></div>
-<p>测试项目的 MSTest 依赖仅用于测试，不进入运行时包。测试包含手工构造的独立 ZIP/XML 样例、关系路径、稀疏列、富文本、日期、错误、限制、非定位流和异步数据源。</p><footer class="page-footer">M.Simple <span>原版扩展与服务使用手册</span><a href="index.html">返回首页 ↑</a></footer></main><aside class="page-toc"><div>本页内容</div><a class="toc-level-2" href="#引用">引用</a><a class="toc-level-2" href="#完整业务调用">完整业务调用</a><a class="toc-level-2" href="#多表与模板">多表与模板</a><a class="toc-level-2" href="#类型与公式">类型与公式</a><a class="toc-level-2" href="#流性能及限制">流、性能及限制</a><a class="toc-level-2" href="#运行与验证">运行与验证</a></aside></div></div><dialog class="search-dialog"><div class="search-dialog-header"><label class="sr-only" for="search-input">搜索文档</label><input id="search-input" placeholder="搜索方法名、包名或关键字…" autocomplete="off"><button class="close-search" type="button" aria-label="关闭搜索">Esc</button></div><div class="search-results" aria-live="polite"></div><div class="search-hint">输入关键字搜索全部文档 · 按 Esc 关闭</div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>
+<p>测试项目的 MSTest 依赖仅用于测试，不进入运行时包。测试包含手工构造的独立 ZIP/XML 样例、关系路径、稀疏列、富文本、日期、错误、限制、非定位流和异步数据源。</p>
+<h2 id="excel-数值精度兼容1005-起">Excel 数值精度兼容（1.0.0.5 起）</h2>
+<p>Excel 数值单元格以二进制浮点数存储，重新保存可能产生 12.345599999999999 这类序列化尾差。导入 decimal 时，数值单元格按 double 转 decimal 的约15位有效数字转换，再执行小数位校验；不会按 ExcelDecimalScale 指定的位数直接四舍五入。12.34567 仍不能通过4位小数校验。文本单元格按原始十进制文本解析，保持严格校验。超过 Excel 数值有效精度的业务金额应使用文本单元格。</p><footer class="page-footer">M.Simple <span>原版扩展与服务使用手册</span><a href="index.html">返回首页 ↑</a></footer></main><aside class="page-toc"><div>本页内容</div><a class="toc-level-2" href="#引用">引用</a><a class="toc-level-2" href="#完整业务调用">完整业务调用</a><a class="toc-level-3" href="#默认使用无需-configure1003-起">默认使用：无需 Configure（1.0.0.3 起）</a><a class="toc-level-3" href="#特殊需求可选配置覆盖">特殊需求：可选配置覆盖</a><a class="toc-level-3" href="#传统完整配置示例">传统完整配置示例</a><a class="toc-level-2" href="#多表与模板">多表与模板</a><a class="toc-level-2" href="#类型与公式">类型与公式</a><a class="toc-level-2" href="#流性能及限制">流、性能及限制</a><a class="toc-level-2" href="#运行与验证">运行与验证</a><a class="toc-level-2" href="#excel-数值精度兼容1005-起">Excel 数值精度兼容（1.0.0.5 起）</a></aside></div></div><dialog class="search-dialog"><div class="search-dialog-header"><label class="sr-only" for="search-input">搜索文档</label><input id="search-input" placeholder="搜索方法名、包名或关键字…" autocomplete="off"><button class="close-search" type="button" aria-label="关闭搜索">Esc</button></div><div class="search-results" aria-live="polite"></div><div class="search-hint">输入关键字搜索全部文档 · 按 Esc 关闭</div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

@@ -3,7 +3,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0.1</Version>
+    <Version>1.0.0.5</Version>
+    <PackageReleaseNotes>Normalize Excel numeric-cell floating-point serialization tails before decimal validation; preserve exact text-cell decimal validation.</PackageReleaseNotes>
     <Authors>Mr.Sunny</Authors>
     <Description>Streaming XLSX import and export using only .NET libraries.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>

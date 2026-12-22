@@ -1,4 +1,5 @@
 using M.Simple.Excel;
+using System.ComponentModel.DataAnnotations;
 
 var directory = Path.GetFullPath(args.FirstOrDefault() ?? Path.Combine("artifacts", "excel-sample"));
 Directory.CreateDirectory(directory);
@@ -6,14 +7,20 @@ var path = Path.Combine(directory, "订单.xlsx");
 using (var output = File.Create(path))
 using (var workbook = new ExcelWorkbookWriter(output))
 {
-    await workbook.WriteSheetAsync(GetOrders(), Configure);
-    await workbook.WriteSheetAsync(Array.Empty<Order>(), o => { Configure(o); o.SheetName = "导入模板"; });
+    await workbook.WriteSheetAsync(GetOrders());
+    await workbook.WriteSheetAsync(Array.Empty<Order>(), o => o.SheetName = "导入模板");
+    // 特殊列覆盖：只调整订单号宽度，保留全部列及特性。
+    await workbook.WriteSheetAsync(GetOrders(), o =>
+    {
+        o.SheetName = "特殊列示例";
+        o.ConfigureColumn(x => x.OrderNo).Width(120);
+    });
 }
 
 var succeeded = 0;
 using (var input = File.OpenRead(path))
 {
-    await foreach (var row in Excel.ImportAsync<Order>(input, Configure))
+    await foreach (var row in Excel.ImportAsync<Order>(input))
     {
         if (!row.IsValid) throw new InvalidOperationException(string.Join("; ", row.Errors.Select(e => $"第{e.RowNumber}行 {e.ColumnName}: {e.Message}")));
         succeeded++;
@@ -24,23 +31,14 @@ if (succeeded != 2) throw new InvalidOperationException("导入行数不符合�
 
 // 生成业务校验失败示例，验证失败行不会中断后续行。
 using var invalid = new MemoryStream();
-await Excel.ExportAsync(invalid, new[] { new Order { OrderNo = "", Amount = -1, CreatedAt = DateTime.Today } }, Configure);
+await Excel.ExportAsync(invalid, new[] { new Order { OrderNo = "", Amount = -1, CreatedAt = DateTime.Today } });
 invalid.Position = 0;
-await foreach (var row in Excel.ImportAsync<Order>(invalid, Configure))
+await foreach (var row in Excel.ImportAsync<Order>(invalid))
 {
     if (row.IsValid || row.Errors.Count != 2) throw new InvalidOperationException("业务校验未生效。 ");
     foreach (var error in row.Errors) Console.WriteLine($"错误：第{error.RowNumber}行 {error.ColumnName}，{error.Message}");
 }
 Console.WriteLine($"验证通过，成功导入 {succeeded} 行。文件：{path}");
-
-static void Configure(ExcelOptions<Order> options)
-{
-    options.SheetName = "订单";
-    options.Column(x => x.OrderNo).Title("订单号").Width(28).AsText().Required();
-    options.Column(x => x.Amount).Title("金额").Format("0.0000").Validate(v => (decimal)v! >= 0 ? null : "金额不能小于零");
-    options.Column(x => x.CreatedAt).Title("创建时间").Width(24).Format("yyyy-mm-dd hh:mm:ss");
-    options.Column(x => x.Enabled).Title("有效");
-}
 
 static async IAsyncEnumerable<Order> GetOrders()
 {
@@ -49,10 +47,20 @@ static async IAsyncEnumerable<Order> GetOrders()
     yield return new Order { OrderNo = "000000000000000000002", Amount = 20m, CreatedAt = new DateTime(2026, 12, 21, 10, 0, 0) };
 }
 
+[ExcelSheetName("订单")]
 public sealed class Order
 {
+    [ExcelColumnTitle("订单号")]
+    [Required(ErrorMessage = "订单号不能为空")]
+    [MaxLength(64)]
     public string? OrderNo { get; set; }
+    [ExcelColumnTitle("金额")]
+    [Range(typeof(decimal), "0", "999999999999.9999")]
+    [ExcelDecimalScale(4)]
     public decimal Amount { get; set; }
+    [ExcelColumnTitle("创建时间")]
+    [ExcelDateRange("1900-01-01")]
     public DateTime CreatedAt { get; set; }
+    [ExcelColumnTitle("有效")]
     public bool Enabled { get; set; }
 }

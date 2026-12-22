@@ -190,6 +190,13 @@ internal static class ExcelImporter
                         var value = column.Converter is not null ? column.Converter(cell?.Value) : ConvertValue(cell, column.Property.PropertyType, options.Culture, dateStyles, date1904, options.FormulaMode);
                         if (value is null && (column.IsRequired || column.Property.PropertyType.IsValueType && Nullable.GetUnderlyingType(column.Property.PropertyType) is null))
                             throw new FormatException("转换结果不能为空。 ");
+                        var context = new System.ComponentModel.DataAnnotations.ValidationContext(entity)
+                        { MemberName = column.Property.Name, DisplayName = column.Name };
+                        foreach (var validation in column.ValidationAttributes)
+                        {
+                            var result = validation.GetValidationResult(value, context);
+                            if (result is not null) throw new FormatException(result.ErrorMessage ?? $"{column.Name}校验失败。");
+                        }
                         if (column.Validator?.Invoke(value) is { Length: > 0 } error) throw new FormatException(error);
                         column.Property.SetValue(entity, value);
                     }
@@ -271,7 +278,17 @@ internal static class ExcelImporter
         if (type == typeof(DateTimeOffset)) return DateTimeOffset.Parse(raw, culture, DateTimeStyles.RoundtripKind);
         if (type == typeof(TimeOnly)) return TimeOnly.Parse(raw, culture);
         if (type == typeof(TimeSpan)) return TimeSpan.Parse(raw, culture);
-        if (type == typeof(decimal)) return decimal.Parse(raw, NumberStyles.Float | NumberStyles.AllowThousands, culture);
+        if (type == typeof(decimal))
+        {
+            // Excel numeric cells use binary floating point with 15 significant decimal digits.
+            // Converting through double removes serialization tails; text cells retain exact decimals.
+            if (cell!.Type is null or "n" && !(cell.Formula && mode == ExcelFormulaMode.FormulaText))
+            {
+                var number = double.Parse(raw, NumberStyles.Float, CultureInfo.InvariantCulture);
+                return Convert.ToDecimal(number);
+            }
+            return decimal.Parse(raw, NumberStyles.Float | NumberStyles.AllowThousands, culture);
+        }
         return Convert.ChangeType(raw, type, culture);
     }
 }

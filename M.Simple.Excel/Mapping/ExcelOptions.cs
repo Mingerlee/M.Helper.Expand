@@ -1,13 +1,15 @@
 using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.ComponentModel.DataAnnotations;
 
 namespace M.Simple.Excel;
 
 public sealed class ExcelOptions<T> where T : class
 {
     private readonly List<ExcelColumn<T>> columns = [];
-    public string SheetName { get; set; } = "Sheet1";
+    private readonly Dictionary<PropertyInfo, ExcelColumn<T>> configuredColumns = [];
+    public string SheetName { get; set; } = typeof(T).GetCustomAttribute<ExcelSheetNameAttribute>(inherit: true)?.Name ?? "Sheet1";
     public int HeaderRow { get; set; } = 1;
     public bool FreezeHeader { get; set; } = true;
     public bool AutoFilter { get; set; } = true;
@@ -18,22 +20,33 @@ public sealed class ExcelOptions<T> where T : class
 
     public ExcelColumn<T> Column<TValue>(Expression<Func<T, TValue>> expression)
     {
+        var column = ConfigureColumn(expression);
+        if (!columns.Contains(column)) columns.Add(column);
+        return column;
+    }
+
+    /// <summary>仅调整指定列的配置，保留默认列集合和顺序；不将该列加入显式选择的列集合。</summary>
+    public ExcelColumn<T> ConfigureColumn<TValue>(Expression<Func<T, TValue>> expression)
+    {
+        ArgumentNullException.ThrowIfNull(expression);
         Expression body = expression.Body;
         if (body is UnaryExpression unary) body = unary.Operand;
         if (body is not MemberExpression { Member: PropertyInfo property, Expression: ParameterExpression })
             throw new ArgumentException("请选择实体的直接公共属性。", nameof(expression));
         if (property.GetMethod?.IsPublic != true || property.GetIndexParameters().Length != 0)
             throw new ArgumentException("属性必须具有公共 getter，且不能是索引器。", nameof(expression));
-        var existing = columns.Find(x => x.Property == property);
-        if (existing is not null) return existing;
+        // Use the reflected property from T so inherited properties share the same configuration.
+        property = Properties.FirstOrDefault(p => p.Equals(property) || p.Name == property.Name && p.GetMethod!.GetBaseDefinition() == property.GetMethod.GetBaseDefinition())
+            ?? throw new ArgumentException("请选择实体的公共实例属性。", nameof(expression));
+        if (configuredColumns.TryGetValue(property, out var existing)) return existing;
         var column = new ExcelColumn<T>(property);
-        columns.Add(column);
+        configuredColumns.Add(property, column);
         return column;
     }
 
     internal IReadOnlyList<ExcelColumn<T>> GetColumns(bool import)
     {
-        var result = columns.Count > 0 ? columns.ToArray() : Properties.Select(p => new ExcelColumn<T>(p)).ToArray();
+        var result = columns.Count > 0 ? columns.ToArray() : Properties.Select(p => configuredColumns.TryGetValue(p, out var c) ? c : new ExcelColumn<T>(p)).ToArray();
         if (result.Length is 0 or > 16384) throw new ArgumentException("列数必须介于 1 和 16384。 ");
         if (result.Select(c => c.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != result.Length)
             throw new ArgumentException("映射的列标题不能重复。 ");
@@ -52,7 +65,12 @@ public sealed class ExcelOptions<T> where T : class
 
 public sealed class ExcelColumn<T> where T : class
 {
-    internal ExcelColumn(PropertyInfo property) { Property = property; Name = property.Name; }
+    internal ExcelColumn(PropertyInfo property)
+    {
+        Property = property;
+        Name = property.GetCustomAttribute<ExcelColumnTitleAttribute>(inherit: true)?.Title ?? property.Name;
+        ValidationAttributes = property.GetCustomAttributes<ValidationAttribute>(inherit: true).ToArray();
+    }
     internal PropertyInfo Property { get; }
     internal string Name { get; private set; }
     internal double ColumnWidth { get; private set; } = 18;
@@ -61,6 +79,7 @@ public sealed class ExcelColumn<T> where T : class
     internal bool Text { get; private set; }
     internal Func<string?, object?>? Converter { get; private set; }
     internal Func<object?, string?>? Validator { get; private set; }
+    internal ValidationAttribute[] ValidationAttributes { get; }
     public ExcelColumn<T> Title(string title) { ArgumentException.ThrowIfNullOrWhiteSpace(title); Name = title; return this; }
     public ExcelColumn<T> Width(double width) { if (!double.IsFinite(width) || width is <= 0 or > 255) throw new ArgumentOutOfRangeException(nameof(width)); ColumnWidth = width; return this; }
     public ExcelColumn<T> Format(string format) { ArgumentException.ThrowIfNullOrWhiteSpace(format); NumberFormat = format; return this; }

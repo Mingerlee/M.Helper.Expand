@@ -1,6 +1,6 @@
 # M.Helper.Expand
 
-新增 **[M.Simple.Excel](M.Simple.Excel/README.md)**：.NET 8 独立 `.xlsx` 数据导入导出包，无第三方运行时依赖，支持多工作表、流式写入、自动分表、实体映射、日期与逐行错误。[可运行示例](M.Simple.Excel.Sample/README.md)。
+新增 **[M.Simple.Excel](M.Simple.Excel/README.md)**：.NET 8 独立 `.xlsx` 数据导入导出包，无第三方运行时依赖，支持多工作表、流式写入、自动分表、实体映射、`ExcelColumnTitle` 自动表头、日期与逐行错误。[可运行示例](M.Simple.Excel.Sample/README.md)。
 
 新增 **[M.Simple.Pinyin](M.Simple.Pinyin/README.md)**：`netstandard2.0` 独立离线拼音包，无第三方运行时依赖，支持全拼、首字母、单字多读音、常见词组及自定义词典。[.NET 8 / .NET 10 可运行示例](M.Simple.Pinyin.Sample/README.md)。`M.Simple.Expand` 已移除拼音扩展和旧依赖，调用方直接引用此包；旧 `M.Helper.Expand` 暂未调整。
 

@@ -18,6 +18,73 @@ dotnet pack M.Simple.Excel/M.Simple.Excel.csproj -c Release -o artifacts/package
 
 ## 完整业务调用
 
+### 默认使用：无需 Configure（1.0.0.3 起）
+
+```csharp
+using System.ComponentModel.DataAnnotations;
+using M.Simple.Excel;
+
+[ExcelSheetName("订单")]
+public sealed class OrderImport
+{
+    [ExcelColumnTitle("订单号")]
+    [Required(ErrorMessage = "订单号不能为空")]
+    [MaxLength(64)]
+    public string? OrderNo { get; set; }
+
+    [ExcelColumnTitle("金额")]
+    [Range(typeof(decimal), "0", "999999999999.9999")]
+    [ExcelDecimalScale(4)]
+    public decimal Amount { get; set; }
+
+    [ExcelColumnTitle("创建时间")]
+    [ExcelDateRange("1900-01-01")]
+    public DateTime CreatedAt { get; set; }
+}
+
+await Excel.ExportAsync(outputStream, orders);
+await foreach (var row in Excel.ImportAsync<OrderImport>(inputStream))
+{
+    if (!row.IsValid) { /* 处理 row.Errors */ continue; }
+    // 按批次保存 row.Value
+}
+```
+
+导入和导出默认使用全部公共可读属性及其标题。工作表名优先使用调用方设置的 `SheetName`，其次读取类上的 `ExcelSheetName`（支持继承），未标注时为 `Sheet1`。字符串默认按文本写入，可保留长单号和前导零；默认列宽18，日期使用 `yyyy-mm-dd hh:mm:ss`，数字使用 General 格式。金额精度校验不会改变导出显示格式。
+
+导入完成单元格类型转换后执行属性上的 DataAnnotations 校验，如 Required、MaxLength、StringLength、Range、RegularExpression；这些都是 .NET 自带类库，无第三方依赖。`ExcelDecimalScale` 针对 decimal 限制有效小数位（尾部零不计）；`ExcelDateRange` 针对 DateTime/DateOnly，支持起止日期，格式为 yyyy-MM-dd，包含结束日期全天，省略结束日期表示不限上界。空值由 Required 决定，非可空值类型空单元格仍为类型转换错误。
+
+特性和显式 `.Validate(...)` 均保留，特性通过后继续执行业务校验。每个字段返回第一个错误。导出不执行导入校验，允许生成模板和错误样例。此处仅校验属性，不执行类级校验或 IValidatableObject，也不处理数据库关联验证。
+
+### 特殊需求：可选配置覆盖
+
+1.0.0.4 起，单独调整某列使用 `ConfigureColumn`，保留其他所有默认列及其校验。例如只将备注列宽改为120：
+
+```csharp
+await Excel.ExportAsync(outputStream, orders, options =>
+{
+    options.ConfigureColumn(x => x.Remark).Width(120);
+});
+```
+
+`ConfigureColumn` 支持 Title、Width、Format、AsText、Required、ConvertUsing、Validate 等现有链式设置。只配置目标列，不改变默认列集合和列顺序；导入时也不会丢失其他字段或跳过其他字段校验。列宽仅影响导出显示。
+
+`Column` 继续用于显式选择列，与 `ConfigureColumn` 分开：调用 Column 后只处理显式选择的列；ConfigureColumn 不会额外加入未选中的列。两种入口对同一属性共享设置，同一设置后调用的值生效。
+
+```csharp
+await Excel.ExportAsync(outputStream, orders, options =>
+{
+    options.SheetName = "本月订单"; // 覆盖 ExcelSheetName
+    options.ConfigureColumn(x => x.OrderNo).Width(28);
+    options.ConfigureColumn(x => x.Amount).Format("0.0000");
+    options.ConfigureColumn(x => x.CreatedAt).Width(24);
+});
+```
+
+沿用现有列选择行为：只要显式调用 Column，就只处理列出的属性，顺序为首次调用顺序；特性校验不会被该回调关闭。只调整工作表名、冻结表头等全局选项时，无需枚举列。默认路径完全不需要配置回调。
+
+### 传统完整配置示例
+
 ```csharp
 using M.Simple.Excel;
 
@@ -63,7 +130,26 @@ using (var input = File.OpenRead("订单.xlsx"))
 }
 ```
 
-不配置列时使用公共可读实例属性，标题默认为属性名；显式配置后只处理指定列，顺序为首次调用 `Column` 的顺序。导入属性要求公共 setter，实体要求公共无参构造函数。
+`ExcelColumnTitleAttribute` 可以直接放在实体属性上，自动作为导入表头和导出表头：
+
+```csharp
+public sealed class Order
+{
+    [ExcelColumnTitle("订单号")]
+    public string? OrderNo { get; set; }
+
+    [ExcelColumnTitle("金额")]
+    public decimal Amount { get; set; }
+}
+
+// 只配置格式、校验等其他选项，不必重复写 Title。
+options.Column(x => x.OrderNo).AsText().Required();
+options.Column(x => x.Amount).Format("0.0000");
+```
+
+特性支持继承属性。显式调用 `.Title("自定义标题")` 时优先级最高；没有特性时沿用属性名。标题重复会在导入或导出开始时抛出配置异常。未调用 `Column` 时，公共属性会自动作为列，仍然使用特性标题。
+
+导入属性要求公共 setter，实体要求公共无参构造函数。
 
 导入根据表头匹配，忽略大小写，去掉文件表头两端空白；映射的每一列都必须存在。重复标题、缺失标题、损坏文件为文件级异常。字段转换和业务验证失败返回行错误，`Value` 为 null，后续行继续；完全空白行跳过。行号使用 Excel 原始行号。
 
@@ -145,3 +231,7 @@ dotnet test M.Simple.Excel.Test/M.Simple.Excel.Test.csproj -c Release
 ```
 
 测试项目的 MSTest 依赖仅用于测试，不进入运行时包。测试包含手工构造的独立 ZIP/XML 样例、关系路径、稀疏列、富文本、日期、错误、限制、非定位流和异步数据源。
+
+## Excel 数值精度兼容（1.0.0.5 起）
+
+Excel 数值单元格以二进制浮点数存储，重新保存可能产生 12.345599999999999 这类序列化尾差。导入 decimal 时，数值单元格按 double 转 decimal 的约15位有效数字转换，再执行小数位校验；不会按 ExcelDecimalScale 指定的位数直接四舍五入。12.34567 仍不能通过4位小数校验。文本单元格按原始十进制文本解析，保持严格校验。超过 Excel 数值有效精度的业务金额应使用文本单元格。

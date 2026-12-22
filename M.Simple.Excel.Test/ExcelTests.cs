@@ -221,6 +221,200 @@ public class ExcelTests
         Assert.IsFalse(rows.Single().IsValid);
     }
 
+    public class TitledBase
+    {
+        [ExcelColumnTitle("订单号")]
+        public virtual string? Value { get; set; }
+    }
+    public sealed class TitledRow : TitledBase
+    {
+        public override string? Value { get; set; }
+        public int Quantity { get; set; }
+    }
+    public sealed class DuplicateTitles
+    {
+        [ExcelColumnTitle("相同")]
+        public string? First { get; set; }
+        [ExcelColumnTitle("相同")]
+        public string? Second { get; set; }
+    }
+
+    [TestMethod]
+    public async Task AttributeTitlesApplyWithoutConfigurationAndInheritedAttributesAreRead()
+    {
+        using var output = new MemoryStream();
+        await Xlsx.ExportAsync(output, new[] { new TitledRow { Value = "001", Quantity = 2 } });
+        output.Position = 0;
+        using (var zip = new ZipArchive(output, ZipArchiveMode.Read, true))
+        using (var sheet = zip.GetEntry("xl/worksheets/sheet1.xml")!.Open())
+        {
+            var titles = XDocument.Load(sheet).Descendants(XName.Get("t", Main)).Select(x => x.Value).ToArray();
+            CollectionAssert.AreEqual(new[] { "订单号", "Quantity", "001" }, titles);
+        }
+        output.Position = 0;
+        var rows = await Read<TitledRow>(output);
+        Assert.AreEqual("001", rows.Single().Value!.Value);
+        Assert.AreEqual(2, rows.Single().Value!.Quantity);
+        using var independent = Fixture("<row r='1'><c r='A1' t='inlineStr'><is><t>订单号</t></is></c><c r='B1' t='inlineStr'><is><t>Quantity</t></is></c></row><row r='2'><c r='A2' t='inlineStr'><is><t>002</t></is></c><c r='B2'><v>3</v></c></row>");
+        Assert.AreEqual("002", (await Read<TitledRow>(independent)).Single().Value!.Value);
+    }
+
+    [TestMethod]
+    public async Task FluentTitlesOverrideAttributesAndOtherColumnOptionsKeepAttributeTitles()
+    {
+        using var output = new MemoryStream();
+        await Xlsx.ExportAsync(output, new[] { new TitledRow { Value = "001" } }, o => o.Column(x => x.Value).Width(28));
+        output.Position = 0;
+        var rows = await Read<TitledRow>(output, o => o.Column(x => x.Value).Required());
+        Assert.AreEqual("001", rows.Single().Value!.Value);
+        using var overridden = new MemoryStream();
+        await Xlsx.ExportAsync(overridden, new[] { new TitledRow { Value = "002" } }, o => o.Column(x => x.Value).Title("自定义"));
+        overridden.Position = 0;
+        Assert.AreEqual("002", (await Read<TitledRow>(overridden, o => o.Column(x => x.Value).Title("自定义"))).Single().Value!.Value);
+        overridden.Position = 0;
+        await Assert.ThrowsExceptionAsync<InvalidDataException>(() => Read<TitledRow>(overridden, o => o.Column(x => x.Value)));
+    }
+
+    [TestMethod]
+    public async Task DuplicateAttributeTitlesAreRejectedAndEmptyTitlesAreInvalid()
+    {
+        Assert.ThrowsException<ArgumentException>(() => new ExcelColumnTitleAttribute(" "));
+        using var output = new MemoryStream();
+        await Assert.ThrowsExceptionAsync<ArgumentException>(() => Xlsx.ExportAsync(output, new[] { new DuplicateTitles() }));
+    }
+
+    [ExcelSheetName("订单")]
+    public class ValidatedOrder
+    {
+        [ExcelColumnTitle("订单号")]
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "单号必填")]
+        [System.ComponentModel.DataAnnotations.MaxLength(3, ErrorMessage = "单号过长")]
+        public string? No { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0", "9999")]
+        [ExcelDecimalScale(2)]
+        public decimal Amount { get; set; }
+        [ExcelDateRange("1900-01-01", "2026-12-31")]
+        public DateTime Date { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(0, int.MaxValue)]
+        public int? Quantity { get; set; }
+    }
+    public sealed class DerivedValidatedOrder : ValidatedOrder { }
+
+    [TestMethod]
+    public async Task NoConfigureUsesSheetAndValidationAttributes()
+    {
+        using var stream = new MemoryStream();
+        await Xlsx.ExportAsync(stream, new[] {
+            new ValidatedOrder { No = "001", Amount = 1.23m, Date = new DateTime(2026,12,31,23,59,59) },
+            new ValidatedOrder { No = "", Amount = -1.234m, Date = new DateTime(2027,1,1), Quantity = -1 },
+            new ValidatedOrder { No = "long", Amount = 1.234m, Date = new DateTime(2026,1,1) }
+        });
+        stream.Position = 0;
+        var rows = await Read<ValidatedOrder>(stream);
+        Assert.IsTrue(rows[0].IsValid);
+        Assert.IsNull(rows[0].Value!.Quantity);
+        Assert.AreEqual(4, rows[1].Errors.Count);
+        Assert.AreEqual("单号必填", rows[1].Errors[0].Message);
+        Assert.AreEqual(2, rows[2].Errors.Count);
+        Assert.AreEqual("单号过长", rows[2].Errors[0].Message);
+    }
+
+    [TestMethod]
+    public async Task SheetAttributeCanBeOverriddenAndInherited()
+    {
+        Assert.AreEqual("Sheet1", new ExcelOptions<TextRow>().SheetName);
+        Assert.AreEqual("订单", new ExcelOptions<DerivedValidatedOrder>().SheetName);
+        using var stream = new MemoryStream();
+        await Xlsx.ExportAsync(stream, new[] { new ValidatedOrder { No = "001", Date = DateTime.Today } }, o => o.SheetName = "特殊订单");
+        stream.Position = 0;
+        Assert.IsTrue((await Read<ValidatedOrder>(stream, o => o.SheetName = "特殊订单")).Single().IsValid);
+        stream.Position = 0;
+        await Assert.ThrowsExceptionAsync<InvalidDataException>(() => Read<ValidatedOrder>(stream));
+    }
+
+    [TestMethod]
+    public async Task FluentValidationStillRunsAlongsideAnnotations()
+    {
+        using var stream = new MemoryStream();
+        await Xlsx.ExportAsync(stream, new[] { new ValidatedOrder { No = "001", Date = DateTime.Today } }); stream.Position = 0;
+        var rows = await Read<ValidatedOrder>(stream, o => o.Column(x => x.No).Validate(_ => "业务错误"));
+        Assert.AreEqual("业务错误", rows.Single().Errors.Single().Message);
+    }
+
+    [TestMethod]
+    public async Task ConfigureColumnPreservesAllColumnsOrderValuesAndRequiredValidation()
+    {
+        using var stream = new MemoryStream();
+        await Xlsx.ExportAsync(stream, new[] {
+            new ValidatedOrder { No = "001", Amount = 1.23m, Date = new DateTime(2026,1,1), Quantity = 7 },
+            new ValidatedOrder { No = null, Amount = 2, Date = new DateTime(2026,1,1) }
+        }, o => o.ConfigureColumn(x => x.Quantity).Width(120));
+        stream.Position = 0;
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Read, true))
+        using (var sheet = zip.GetEntry("xl/worksheets/sheet1.xml")!.Open())
+        {
+            var xml = XDocument.Load(sheet);
+            var cols = xml.Descendants(XName.Get("col", Main)).ToArray();
+            Assert.AreEqual(4, cols.Length);
+            Assert.AreEqual("120", (string?)cols[3].Attribute("width"));
+            Assert.AreEqual("18", (string?)cols[0].Attribute("width"));
+            var header = xml.Descendants(XName.Get("row", Main)).First().Descendants(XName.Get("t", Main)).Select(t => t.Value).ToArray();
+            CollectionAssert.AreEqual(new[] { "订单号", "Amount", "Date", "Quantity" }, header);
+        }
+        stream.Position = 0;
+        var rows = await Read<ValidatedOrder>(stream, o => o.ConfigureColumn(x => x.Quantity).Width(120));
+        Assert.AreEqual("001", rows[0].Value!.No);
+        Assert.AreEqual(1.23m, rows[0].Value!.Amount);
+        Assert.AreEqual(7, rows[0].Value!.Quantity);
+        Assert.AreEqual(new DateTime(2026,1,1), rows[0].Value!.Date);
+        Assert.AreEqual("单号必填", rows[1].Errors.Single().Message);
+    }
+
+    [TestMethod]
+    public async Task ConfigureColumnSharesOverridesWithExplicitSelectionAndDoesNotSelectExtraColumns()
+    {
+        using var stream = new MemoryStream();
+        await Xlsx.ExportAsync(stream, new[] { new TitledRow { Value = "001", Quantity = 2 } }, o =>
+        {
+            o.ConfigureColumn(x => x.Quantity).Width(120);
+            o.Column(x => x.Value);
+            o.ConfigureColumn(x => x.Value).Title("单号");
+        });
+        stream.Position = 0;
+        var rows = await Read<TitledRow>(stream, o =>
+        {
+            o.Column(x => x.Value);
+            o.ConfigureColumn(x => x.Value).Title("单号");
+            o.ConfigureColumn(x => x.Quantity).Width(120);
+        });
+        Assert.AreEqual("001", rows.Single().Value!.Value);
+        Assert.AreEqual(0, rows.Single().Value!.Quantity);
+    }
+
+    public sealed class ScaledNumber
+    {
+        [ExcelDecimalScale(4)]
+        public decimal Value { get; set; }
+    }
+
+    [TestMethod]
+    public async Task NumericSerializationTailsDoNotFailScaleButRealExtraDigitsAndTextDo()
+    {
+        using var input = Fixture(Header +
+            "<row r='2'><c r='A2'><v>12.345599999999999</v></c></row>" +
+            "<row r='3'><c r='A3' t='n'><v>24.691199999999998</v></c></row>" +
+            "<row r='4'><c r='A4'><v>37.036799999999999</v></c></row>" +
+            "<row r='5'><c r='A5'><v>12.34567</v></c></row>" +
+            "<row r='6'><c r='A6' t='inlineStr'><is><t>12.345599999999999</t></is></c></row>");
+        var rows = await Read<ScaledNumber>(input);
+        Assert.AreEqual(12.3456m, rows[0].Value!.Value);
+        Assert.AreEqual(24.6912m, rows[1].Value!.Value);
+        Assert.AreEqual(37.0368m, rows[2].Value!.Value);
+        Assert.IsFalse(rows[3].IsValid);
+        Assert.IsFalse(rows[4].IsValid);
+        Assert.AreEqual("12.34567", rows[3].Errors.Single().RawValue);
+    }
+
     private const string Main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     private const string Rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private const string Header = "<row r='1'><c r='A1' t='inlineStr'><is><t>Value</t></is></c></row>";
