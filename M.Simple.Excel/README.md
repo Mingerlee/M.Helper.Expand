@@ -16,6 +16,33 @@
 dotnet pack M.Simple.Excel/M.Simple.Excel.csproj -c Release -o artifacts/packages
 ```
 
+## 注入式调用和聚合导入
+
+ASP.NET Core 项目注册包服务：
+
+```csharp
+builder.Services.AddSimpleExcel();
+```
+
+然后注入 `IExcel`。`ExcelImportAsync<T>` 会读取整个文件，返回 `ExcelImportData<T>`，其中 `Result` 仅包含文件解析和字段校验信息，`Datas` 是通过字段校验的 `List<T>`。数据库批次、重复数据和写入数量由调用方业务层管理：
+
+```csharp
+public sealed class OrderLogic(IExcel excel)
+{
+    public Task<ExcelImportData<OrderImport>> ReadAsync(Stream input, CancellationToken token) =>
+        excel.ExcelImportAsync<OrderImport>(input, configure: o => o.ConfigureColumn(x => x.Remark).AsText(), token: token);
+}
+```
+
+还提供 `FileInfo` 和文件路径重载：
+
+```csharp
+var fromFile = await excel.ExcelImportAsync<OrderImport>(new FileInfo(path), token: token);
+var fromPath = await excel.ExcelImportAsync<OrderImport>(path, token: token);
+```
+
+该方法只负责文件解析、类型映射、特性校验和错误汇总，不执行数据库保存。`Datas` 可包含校验通过的行，即使 `Result.Status` 是 `ValidationFailed`；业务层应在结果成功后再保存。`IExcel.ImportAsync<T>` 仍保留逐行异步读取方式。
+
 ## 完整业务调用
 
 ### 默认使用：无需 Configure（1.0.0.3 起）

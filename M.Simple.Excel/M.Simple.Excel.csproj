@@ -3,12 +3,15 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0.5</Version>
-    <PackageReleaseNotes>Normalize Excel numeric-cell floating-point serialization tails before decimal validation; preserve exact text-cell decimal validation.</PackageReleaseNotes>
+    <Version>1.0.0.7</Version>
+    <PackageReleaseNotes>Keep ExcelImportAsync parsing results independent from business batch and database state.</PackageReleaseNotes>
     <Authors>Mr.Sunny</Authors>
     <Description>Streaming XLSX import and export using only .NET libraries.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>excel;xlsx;import;export;openxml</PackageTags>
   </PropertyGroup>
   <ItemGroup><None Update="README.md" Pack="true" PackagePath="/" /></ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
+  </ItemGroup>
 </Project>
