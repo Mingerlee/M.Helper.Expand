@@ -3,8 +3,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.1.1</Version>
-    <PackageReleaseNotes>Fix MySQL bulk insert capability checks inside caller transactions and await Task/ValueTask bulk-copy operations before completing or rolling back batches.</PackageReleaseNotes>
+    <Version>1.0.1.2</Version>
+    <PackageReleaseNotes>Add dynamic field pagination with nested AND/OR filters, registered field and operator whitelists, typed JSON values, custom predicates, sorting, and query shapes for derived fields.</PackageReleaseNotes>
     <Authors>Mr.Sunny</Authors>
     <Description>EF Core repositories, unit of work, conditional operations and pagination.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>

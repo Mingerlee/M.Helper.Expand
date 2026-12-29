@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Text.Json;
 
 namespace M.Simple.EntityFrameworkCore.Test;
 
@@ -44,6 +45,111 @@ public sealed class QueryExtensionsTests
         Assert.AreEqual(0, await query.WhereBetween(x => x.Id, 40, 20).CountAsync());
         Assert.AreEqual(3, await query.WhereBetween(x => x.CreatedAt,
             new DateTime(2026, 1, 2), new DateTime(2026, 1, 4)).CountAsync());
+    }
+
+    [TestMethod]
+    public async Task DynamicPage_ProjectsRequestedFieldsAndReturnsTotalCount()
+    {
+        var fields = CreateRowFields();
+        var page = await _db.Set<Row>().OrderBy(x => x.Id)
+            .ToDynamicPageAsync(new[] { "Id", "Name" }, fields, new DynamicPageQueryModel
+            {
+                Filter = new DynamicFilterGroup
+                {
+                    Logic = FilterLogic.And,
+                    Conditions = [new(nameof(Row.Id), DynamicPageFilterOperator.GreaterThan, JsonSerializer.SerializeToElement(20))],
+                    Groups = [new DynamicFilterGroup
+                    {
+                        Logic = FilterLogic.Or,
+                        Conditions =
+                        [
+                            new(nameof(Row.Name), DynamicPageFilterOperator.Contains, JsonSerializer.SerializeToElement("item-5")),
+                            new(nameof(Row.Name), DynamicPageFilterOperator.Equal, JsonSerializer.SerializeToElement("item-6"))
+                        ]
+                    }]
+                }
+            }, pageIndex: 1, pageSize: 2);
+
+        Assert.AreEqual(2, page.TotalCount);
+        Assert.AreEqual(2, page.Items.Count);
+        var first = (IDictionary<string, object?>)page.Items[0];
+        Assert.AreEqual(50, (int)first["Id"]!);
+        Assert.AreEqual("item-5", (string)first["Name"]!);
+        Assert.IsFalse(first.ContainsKey("Amount"));
+    }
+
+    [TestMethod]
+    public async Task DynamicPage_UsesRegisteredFieldTypesAndOperatorWhitelist()
+    {
+        var fields = CreateRowFields();
+        var page = await _db.Set<Row>().OrderBy(x => x.Id).ToDynamicPageAsync(["Id", "Amount"], fields,
+            new DynamicPageQueryModel
+            {
+                Filter = new DynamicFilterGroup
+                {
+                    Conditions = [new(nameof(Row.Amount), DynamicPageFilterOperator.Between,
+                        JsonSerializer.SerializeToElement(new[] { 3m, 5m }))]
+                },
+                Sorts = [new(nameof(Row.Id), Descending: true)]
+            }, pageSize: 10);
+
+        Assert.AreEqual(3, page.TotalCount);
+        Assert.AreEqual(5m, (decimal)((IDictionary<string, object?>)page.Items[0])["Amount"]!);
+
+        var invalid = new DynamicPageQueryModel
+        {
+            Filter = new DynamicFilterGroup
+            {
+                Conditions = [new(nameof(Row.Name), DynamicPageFilterOperator.GreaterThan, JsonSerializer.SerializeToElement("x"))]
+            }
+        };
+        await Assert.ThrowsExceptionAsync<ArgumentException>(() => _db.Set<Row>()
+            .ToDynamicPageAsync(["Id"], fields, invalid));
+    }
+
+    [TestMethod]
+    public async Task DynamicPage_QueryShapeMakesDerivedFieldsFilterableBeforePaging()
+    {
+        var source = _db.Set<Row>().OrderBy(x => x.Id);
+        var shape = new DoubledAmountShape();
+        var page = await source.ToDynamicPageAsync(["Id", "Balance"], shape,
+            new DynamicPageQueryModel
+            {
+                Filter = new DynamicFilterGroup
+                {
+                    Conditions = [new("Balance", DynamicPageFilterOperator.GreaterThan, JsonSerializer.SerializeToElement(8m))]
+                }
+            }, pageSize: 10);
+
+        Assert.AreEqual(2, page.TotalCount);
+        Assert.AreEqual(10m, (decimal)((IDictionary<string, object?>)page.Items[0])["Balance"]!);
+    }
+
+    private static DynamicPageFields<Row> CreateRowFields()
+        => new DynamicPageFields<Row>()
+            .Add(nameof(Row.Id), x => x.Id, DynamicPageFilterOperator.Equal, DynamicPageFilterOperator.GreaterThan)
+            .Add(nameof(Row.Name), x => x.Name, DynamicPageFilterOperator.Equal, DynamicPageFilterOperator.Contains)
+            .Add(nameof(Row.Amount), x => x.Amount, DynamicPageFilterOperator.Equal, DynamicPageFilterOperator.Between);
+
+    [TestMethod]
+    public async Task DynamicPage_InAndNotInUseTypedCollections()
+    {
+        var fields = new DynamicPageFields<Row>()
+            .Add("Id", x => x.Id, DynamicPageFilterOperator.In, DynamicPageFilterOperator.NotIn);
+        foreach (var op in new[] { DynamicPageFilterOperator.In, DynamicPageFilterOperator.NotIn })
+        {
+            var page = await _db.Set<Row>().OrderBy(x => x.Id).ToDynamicPageAsync(["Id"], fields,
+                new DynamicPageQueryModel
+                {
+                    Filter = new DynamicFilterGroup
+                    {
+                        Conditions = [new("Id", op, JsonSerializer.SerializeToElement(new[] { 20, 40 }))]
+                    }
+                });
+            var ids = page.Items.Select(item => (int)((IDictionary<string, object?>)item)["Id"]!).ToArray();
+            CollectionAssert.AreEqual(op == DynamicPageFilterOperator.In ? new[] { 20, 40 } : new[] { 10, 30, 50, 60 }, ids);
+            Assert.AreEqual(ids.Length, page.TotalCount);
+        }
     }
 
     [TestMethod]
@@ -128,6 +234,23 @@ public sealed class QueryExtensionsTests
         public DateTime CreatedAt { get; set; }
         public Guid Token { get; set; }
         public bool Hidden { get; set; }
+    }
+
+    private sealed class DoubledAmountRow
+    {
+        public int Id { get; init; }
+        public decimal Balance { get; init; }
+    }
+
+    private sealed class DoubledAmountShape : IDynamicPageQueryShape<Row, DoubledAmountRow>
+    {
+        public DynamicPageFields<DoubledAmountRow> Fields { get; } = new DynamicPageFields<DoubledAmountRow>()
+            .Add(nameof(DoubledAmountRow.Id), x => x.Id, DynamicPageFilterOperator.Equal)
+            .Add(nameof(DoubledAmountRow.Balance), x => x.Balance,
+                DynamicPageFilterOperator.Equal, DynamicPageFilterOperator.GreaterThan);
+
+        public IQueryable<DoubledAmountRow> BuildQuery(IQueryable<Row> source)
+            => source.Select(x => new DoubledAmountRow { Id = x.Id, Balance = x.Amount * 2 });
     }
 
     private sealed class QueryContext(DbContextOptions<QueryContext> options) : DbContext(options)

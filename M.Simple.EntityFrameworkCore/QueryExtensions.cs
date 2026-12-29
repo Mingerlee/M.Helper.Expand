@@ -9,8 +9,85 @@ public sealed record PageResult<T>(IReadOnlyList<T> Items, int TotalCount, int P
     public long TotalPages => (TotalCount + (long)PageSize - 1) / PageSize;
 }
 
+/// <summary>Contains dynamically selected page items and the total number of matching rows.</summary>
+public sealed class PaginationModel
+{
+    public List<dynamic> Items { get; set; }
+    public int TotalCount { get; set; }
+
+    public PaginationModel(List<dynamic> items, int totalCount)
+    {
+        Items = items;
+        TotalCount = totalCount;
+    }
+}
+
 public static class QueryExtensions
 {
+    /// <summary>Applies registered dynamic filters, sorting and field projection before returning one page.</summary>
+    public static async Task<PaginationModel> ToDynamicPageAsync<T>(this IQueryable<T> source,
+        IEnumerable<string> pageFields, DynamicPageFields<T> fieldDefinitions, DynamicPageQueryModel? query = null,
+        int pageIndex = 1, int pageSize = 20, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(pageFields);
+        ArgumentNullException.ThrowIfNull(fieldDefinitions);
+        if (pageIndex < 1) throw new ArgumentOutOfRangeException(nameof(pageIndex));
+        if (pageSize < 1) throw new ArgumentOutOfRangeException(nameof(pageSize));
+
+        var fieldNames = pageFields.ToArray();
+        if (fieldNames.Length == 0) throw new ArgumentException("At least one page field is required.", nameof(pageFields));
+
+        if (fieldNames.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException("Page fields cannot be empty.", nameof(pageFields));
+        if (fieldNames.Distinct(StringComparer.Ordinal).Count() != fieldNames.Length)
+            throw new ArgumentException("Page fields cannot contain duplicates.", nameof(pageFields));
+
+        var parameter = Expression.Parameter(typeof(T), "item");
+        var dictionaryAdd = typeof(Dictionary<string, object?>).GetMethod(nameof(Dictionary<string, object?>.Add))!;
+        var initializers = new List<ElementInit>();
+        foreach (var field in fieldNames)
+        {
+            var definition = fieldDefinitions.GetRequired(field);
+            var value = ExpressionParameterReplacer.Replace(definition.Selector.Body,
+                definition.Selector.Parameters[0], parameter);
+            initializers.Add(Expression.ElementInit(dictionaryAdd,
+                Expression.Constant(field), Expression.Convert(value, typeof(object))));
+        }
+
+        var projection = Expression.Lambda<Func<T, Dictionary<string, object?>>>(
+            Expression.ListInit(Expression.New(typeof(Dictionary<string, object?>)), initializers), parameter);
+
+        var filtered = source;
+        if (query is not null)
+        {
+            if (query.Filter is not null)
+                filtered = filtered.Where(fieldDefinitions.BuildPredicate(query.Filter));
+        }
+
+        var totalCount = await filtered.CountAsync(cancellationToken).ConfigureAwait(false);
+        if (query is { Sorts.Count: > 0 })
+            filtered = fieldDefinitions.ApplySorts(filtered, query.Sorts);
+        var skip = checked((pageIndex - 1) * pageSize);
+        var items = (await filtered.Skip(skip).Take(pageSize).Select(projection).ToListAsync(cancellationToken)
+            .ConfigureAwait(false)).Cast<dynamic>().ToList();
+
+        return new PaginationModel(items, totalCount);
+    }
+
+    /// <summary>Builds a query shape, then applies dynamic filtering and paging to its rows.</summary>
+    public static Task<PaginationModel> ToDynamicPageAsync<TSource, TRow>(this IQueryable<TSource> source,
+        IEnumerable<string> pageFields, IDynamicPageQueryShape<TSource, TRow> shape,
+        DynamicPageQueryModel? query = null, int pageIndex = 1, int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(shape);
+        var rows = shape.BuildQuery(source);
+        ArgumentNullException.ThrowIfNull(rows);
+        return rows.ToDynamicPageAsync(pageFields, shape.Fields, query, pageIndex, pageSize, cancellationToken);
+    }
+
     /// <summary>Applies inclusive optional bounds. A missing bound adds no condition.</summary>
     public static IQueryable<T> WhereBetween<T, TValue>(this IQueryable<T> source,
         Expression<Func<T, TValue>> selector, TValue? minimum, TValue? maximum) where TValue : struct

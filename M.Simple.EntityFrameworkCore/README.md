@@ -1,6 +1,6 @@
 # M.Simple.EntityFrameworkCore
 
-.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 `1.0.0.9`。提供单主键及联合主键实体仓储、工作单元、条件查询、DTO 分页和 EF 原生条件更新/删除。
+.NET 8 / EF Core 8 基础数据访问包，当前核心包版本为 `1.0.1.2`。提供单主键及联合主键实体仓储、工作单元、条件查询、DTO 分页、动态字段筛选分页和 EF 原生条件更新/删除。
 
 1.0.0.7 包含不兼容 API 变更：仅保留单泛型仓储，移除实体基类及接口，工作单元改名为 ISimpleUnitOfWork。升级前请按下方迁移说明调整调用方。
 
@@ -240,6 +240,46 @@ var page = await products.Query()
 ```
 
 返回 `Items`、`TotalCount`、`PageNumber`、`PageSize`、`TotalPages`。页码从 1 开始，默认每页 20 条，最大 200 条，非法参数抛错。可给 `ToPageAsync` 传入 `options: new SimpleEfCoreOptions { MaxPageSize = 500 }`；这是单次调用选项，不是隐式的 DI 全局设置。
+
+动态分页要求调用方注册字段定义。注册项是筛选、排序和输出投影的白名单；比较值按字段选择器的 CLR 类型解析。条件组可嵌套 AND/OR：
+
+```csharp
+var fields = new DynamicPageFields<Product>()
+    .Add(nameof(Product.Id), p => p.Id,
+        DynamicPageFilterOperator.Equal, DynamicPageFilterOperator.GreaterThan)
+    .Add(nameof(Product.Name), p => p.Name,
+        DynamicPageFilterOperator.Equal, DynamicPageFilterOperator.Contains)
+    .Add(nameof(Product.Price), p => p.Price,
+        DynamicPageFilterOperator.Equal, DynamicPageFilterOperator.Between);
+
+var query = new DynamicPageQueryModel
+{
+    Filter = new DynamicFilterGroup
+    {
+        Logic = FilterLogic.And,
+        Conditions = [new("Price", DynamicPageFilterOperator.Between,
+            JsonSerializer.SerializeToElement(new[] { 10m, 50m }))],
+        Groups = [new DynamicFilterGroup
+        {
+            Logic = FilterLogic.Or,
+            Conditions =
+            [
+                new("Name", DynamicPageFilterOperator.Contains, JsonSerializer.SerializeToElement("coffee")),
+                new("Id", DynamicPageFilterOperator.Equal, JsonSerializer.SerializeToElement(42))
+            ]
+        }]
+    },
+    Sorts = [new(nameof(Product.Price)), new(nameof(Product.Id))]
+};
+
+var page = await authorizedProducts.OrderBy(p => p.Id).ToDynamicPageAsync(
+    [nameof(Product.Id), nameof(Product.Name), nameof(Product.Price)], fields, query,
+    pageIndex: 1, pageSize: 20, cancellationToken: token);
+```
+
+筛选运算符包括相等、不等、字符串包含/前缀/后缀、大小比较、`In`/`NotIn`、`Between` 和空值检查。每个字段只能使用注册时允许的运算符；未知字段和非法值会报错。字段值通过 `((IDictionary<string, object?>)page.Items[0])["Name"]` 读取。排序字段同样必须注册；排序列表应包含唯一键作为最后的稳定排序键。
+
+特殊字段可用 `AddCustom` 提供业务筛选表达式。需要先生成可查询派生字段时，实现 `IDynamicPageQueryShape<TSource, TRow>`，在 `BuildQuery` 中返回包含派生字段的 `IQueryable<TRow>`，并为 `TRow` 注册字段；分页扩展会在该查询形状上依次执行筛选、计数、排序、分页和投影。源查询应先完成数据权限范围限制。
 
 调用方必须显式排序，并包含唯一键作为同值排序的次序。总数和数据顺序执行两次查询，遇到并发写入时不保证快照一致，需要时自行配置事务隔离级别。关联、分组等查询继续使用原生 LINQ；`Query(true)` 开启跟踪。
 
