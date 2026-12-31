@@ -1,0 +1,14 @@
+{
+  "operator": "and",
+  "children": [
+    {
+      "operator": "or",
+      "children": [
+        { "field": "departments", "operator": "overlaps", "source": "roleDepartments" },
+        { "field": "departments", "operator": "overlaps", "source": "temporaryDepartments" }
+      ]
+    },
+    { "field": "products", "operator": "overlaps", "source": "products" },
+    { "field": "amount", "operator": "between", "values": [0, 1000] }
+  ]
+}

@@ -1,0 +1,5 @@
+[
+  { "name": "departments", "path": "DepartmentIds", "kind": "collection" },
+  { "name": "products", "path": "ProductIds", "kind": "collection" },
+  { "name": "amount", "path": "Amount", "kind": "field" }
+]

@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.3.32804.467
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12430.235 oobstable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "M.Helper.Expand", "M.Helper.Expand\M.Helper.Expand.csproj", "{A79C31D3-9024-4AB2-A6BB-2F36C6023884}"
 EndProject
@@ -114,6 +114,12 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.Excel.Test", "M.Simple.Excel.Test\M.Simple.Excel.Test.csproj", "{E6273015-FD22-405B-A754-C82811361404}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.Excel.Sample", "M.Simple.Excel.Sample\M.Simple.Excel.Sample.csproj", "{2585D396-B20E-40F5-9EE6-A120C9D2D36E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.EntityFrameworkCore.DataFiltering", "M.Simple.EntityFrameworkCore.DataFiltering\M.Simple.EntityFrameworkCore.DataFiltering.csproj", "{1C831E9A-A33F-491C-9086-97CB6A380094}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.EntityFrameworkCore.DataFiltering.Test", "M.Simple.EntityFrameworkCore.DataFiltering.Test\M.Simple.EntityFrameworkCore.DataFiltering.Test.csproj", "{CD324E7F-F41D-4FB9-A944-8C8EDF56AFB9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "M.Simple.EntityFrameworkCore.DataFiltering.Sample", "M.Simple.EntityFrameworkCore.DataFiltering.Sample\M.Simple.EntityFrameworkCore.DataFiltering.Sample.csproj", "{F0C65F9E-8C81-4E9F-8C33-21D00B5C5A10}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -297,6 +303,18 @@ Global
 		{2585D396-B20E-40F5-9EE6-A120C9D2D36E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2585D396-B20E-40F5-9EE6-A120C9D2D36E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2585D396-B20E-40F5-9EE6-A120C9D2D36E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1C831E9A-A33F-491C-9086-97CB6A380094}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C831E9A-A33F-491C-9086-97CB6A380094}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C831E9A-A33F-491C-9086-97CB6A380094}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C831E9A-A33F-491C-9086-97CB6A380094}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CD324E7F-F41D-4FB9-A944-8C8EDF56AFB9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CD324E7F-F41D-4FB9-A944-8C8EDF56AFB9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CD324E7F-F41D-4FB9-A944-8C8EDF56AFB9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CD324E7F-F41D-4FB9-A944-8C8EDF56AFB9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F0C65F9E-8C81-4E9F-8C33-21D00B5C5A10}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F0C65F9E-8C81-4E9F-8C33-21D00B5C5A10}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F0C65F9E-8C81-4E9F-8C33-21D00B5C5A10}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F0C65F9E-8C81-4E9F-8C33-21D00B5C5A10}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -346,6 +364,9 @@ Global
 		{02C23FD0-9A1A-4C4D-9B0C-5172AB8F611D} = {719EF2A5-4153-0E25-288D-FCA8CC2D868D}
 		{E6273015-FD22-405B-A754-C82811361404} = {719EF2A5-4153-0E25-288D-FCA8CC2D868D}
 		{2585D396-B20E-40F5-9EE6-A120C9D2D36E} = {719EF2A5-4153-0E25-288D-FCA8CC2D868D}
+		{1C831E9A-A33F-491C-9086-97CB6A380094} = {8FC62AB8-BA28-4003-8B8E-72DF509292BF}
+		{CD324E7F-F41D-4FB9-A944-8C8EDF56AFB9} = {8FC62AB8-BA28-4003-8B8E-72DF509292BF}
+		{F0C65F9E-8C81-4E9F-8C33-21D00B5C5A10} = {8FC62AB8-BA28-4003-8B8E-72DF509292BF}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {495B3D5B-73CE-48C4-9E1C-F11AE185D5A8}

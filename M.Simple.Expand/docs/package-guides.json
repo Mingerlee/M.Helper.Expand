@@ -1,5 +1,11 @@
 [
   {
+    "name": "M.Simple.EntityFrameworkCore.DataFiltering",
+    "slug": "efcore-data-filtering",
+    "title": "EF Core 动态 IQueryable 数据范围过滤",
+    "version": "1.0.0.1"
+  },
+  {
     "name": "M.Simple.Excel",
     "slug": "excel",
     "title": "Excel 数据导入导出",
